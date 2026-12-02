@@ -32,3 +32,12 @@ export const SUPER_POWERS: SuperPower[] = [
     href: '/services/graphic-design-video/', imgs: ['creative.webp'], tone: 'from-wine to-plum', category: 'reel',
   },
 ]
+
+// Copy around the Super Powers card scene (premotio-style layout). Reuses the existing lines only: nothing new is claimed.
+export const SUPER_POWERS_COPY = {
+  // bottom staircase captions in the opening
+  captions: ['Web, AI content, digital marketing, graphic design and video.', 'Scroll to open each one.', 'Four services'],
+  // right half, next to the card wall
+  side: ['Web, AI content, digital marketing, graphic design and video.', 'Keep scrolling to open each one.'],
+  cta: { label: 'All services', href: '/services/' },
+}

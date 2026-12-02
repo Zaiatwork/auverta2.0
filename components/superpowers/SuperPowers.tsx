@@ -1,223 +1,312 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
 
-import { SUPER_POWERS } from '@/content/superPowers'
+import { SUPER_POWERS, SUPER_POWERS_COPY } from '@/content/superPowers'
 import { TILES } from '@/content/superPowerTiles'
+import type { CardScene, CardState, GroupState } from './CardScene'
+import MarqueeWord from './MarqueeWord'
+import RevealLine from './RevealLine'
+import {
+  TEXT_MODE, R_HOLE_VW, R_RING_VW, N as BURST_N, angleOf, rotationOf,
+  LETTER_STAGGER, LINE_DELAY, RIGHT_DELAY, STAIR_START, STAIR_GAP,
+} from './burst'
+
+// copy vs cards (burst.ts TEXT_MODE). 'blend': ink-blend + difference above the canvas reads ink #1d1d1f on #f5f5f7 and
+// inverts wherever a card passes behind a letter.
+const COPY_LAYER = { blend: 'z-[16] text-ink-blend mix-blend-difference', under: 'z-[14] text-ink', over: 'z-[16] text-ink' }[TEXT_MODE]
+
+const OPENING = 1.5 // timeline time by which every burst card has joined the ring (DRIVER 'scroll' maps 0..this to 0..1)
+// reduced motion: the burst cards stand still, fully formed, on the R_RING circle round the empty centre
+const STILL_P = 0.5
+const STILL_R = `${R_RING_VW}vw`
+// the opening copy only fades (up and out) once the cards start forming the 3D ring, not as soon as the pin moves
+const COPY_OUT_AT = 0.6
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
-const S = 1 + SUPER_POWERS.length // scene 0 = intro, then one scene per service
-// Tuning knobs for the spiral tunnel
-const CFG = { N: TILES.length, TURNS: 3, Z_FAR: -3200, TILT_Y: 28, TILT_X: 18, FLOW_TOTAL: S * 0.3, DRIFT: 0.004, SMOOTH_MS: 140, SPOT_MS: 300 }
-const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const COLS = 8
+const ROWS = Math.ceil(TILES.length / COLS)
+const WALL = { rotationX: 40, rotationZ: -26 } // lean of the wall, also the start pose of each service page
+// wall cards near the middle of the visible (left) half that open into the service pages, in order
+const LIFT = [19, 20, 27, 12].filter((i) => i < TILES.length)
+const PAGE = 1.25 // timeline units per service page: open 0.5, hold, fold back 0.4
+const SCREENS_PER_UNIT = 0.7 // pinned scroll = timeline length x this, in screens (~5 screens in total)
+const rnd = (i: number, k: number) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s) }
 const pad = (n: number) => String(n).padStart(2, '0')
 
+// Scroll story (reference frames 5-36): pages orbit round the headings -> pull into a tight spinning ring ->
+// peel off the top one by one -> settle as a tilted wall on the left -> a wall card opens into each service page.
 export default function SuperPowers() {
-  const reduce = useReducedMotion()
-  const track = useRef<HTMLDivElement>(null)
-  const stage = useRef<HTMLDivElement>(null)
-  const tiles = useRef<(HTMLDivElement | null)[]>([])
-  const scenes = useRef<(HTMLElement | null)[]>([])
-  const dots = useRef<(HTMLButtonElement | null)[]>([])
+  const root = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    const trackEl = track.current, stageEl = stage.current
-    if (!trackEl || !stageEl) return
-    const els = tiles.current as HTMLDivElement[]
-    const panels = scenes.current as HTMLElement[]
-    const dotEls = dots.current as HTMLButtonElement[]
-    const vids = els.map((t) => t.querySelector('video'))
-    const spot = new Array<number>(CFG.N).fill(0.7)
-    const still = !!reduce
+  useGSAP(() => {
+    // late fonts and images change the page height above/below the pin: re-measure once they are in
+    const refresh = () => ScrollTrigger.refresh()
+    document.fonts.ready.then(refresh)
+    if (document.readyState === 'complete') refresh(); else addEventListener('load', refresh, { once: true })
 
-    let W = 1, H = 1, R = 330, zNear = 800, maxPlay = 8
-    let target = 0, sp = 0, drift = 0, last = 0, t0 = 0, raf = 0, visible = false, resizeRaf = 0, cur = -1
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const q = gsap.utils.selector(root)
+      const pages = q('[data-page]') as HTMLElement[]
+      const clip = q('[data-clip]')[0] as HTMLElement
+      // cards and their nested groups are plain state in CSS terms (px, deg, y down); CardScene draws them in WebGL
+      const cards: CardState[] = TILES.map(() => ({ x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, bend: 0, o: 1, d: 1 }))
+      const [tilt, orbit, spin]: GroupState[] = [0, 1, 2].map(() => ({ x: 0, y: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1 }))
+      const n = cards.length
+      const W = () => innerWidth, H = () => innerHeight
+      const phone = () => W() < 768
+      const ang = (i: number) => (i / n) * Math.PI * 2
+      const cw = () => gsap.utils.clamp(64, 160, W() * 0.1) // card width in css px (3:4)
+      const ch = () => (cw() * 4) / 3
 
-    const measure = () => {
-      W = innerWidth; H = innerHeight
-      const phone = W < 820 && H > W
-      const s = Math.max(0.45, Math.min(W / 1440, H / 900))
-      const size = phone ? Math.round(Math.min(W * 0.26, 120)) : Math.round(150 * s)
-      R = phone ? 0.34 * W : Math.round(330 * s)
-      const persp = phone ? 800 : 1000
-      zNear = persp - 200 // keep the nearest tile in front of the camera plane
-      maxPlay = phone ? 5 : 8
-      stageEl.style.perspective = `${persp}px`
-      stageEl.style.setProperty('--t', `${size}px`)
-    }
-    const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame) } }
-    const readScroll = () => {
-      const b = trackEl.getBoundingClientRect()
-      target = clamp(-b.top / (b.height - innerHeight))
-      if (still) run() // no loop in reduced motion: redraw on scroll only
-    }
+      let scene: CardScene | null = null
+      let dead = false
+      // start: when the section entered view (the burst is empty before); scroll: opening scroll progress (DRIVER 'scroll')
+      const flow = { scroll: 0, start: Infinity }
 
-    const frame = (now: number) => {
-      const dt = Math.min(40, now - (last || now)); last = now
-      if (still) sp = target
-      else {
-        sp += (target - sp) * (1 - Math.exp(-dt / CFG.SMOOTH_MS)) // one smoothed value drives tunnel and text
-        drift += CFG.DRIFT * dt / 1000
-      }
-      const flow = still ? 0 : sp * CFG.FLOW_TOTAL + drift
+      // opening copy, seconds after the section enters view: letters fade in left to right with a ~4-letter soft tail
+      // (line 2 after line 1, right block after left), then the staircase lines rise out of their masks
+      const intro = gsap.timeline({ paused: true })
+      ;([['L1', 0], ['L2', LINE_DELAY], ['R1', RIGHT_DELAY], ['R2', RIGHT_DELAY + LINE_DELAY]] as const).forEach(([g, at]) => {
+        intro.fromTo(q(`[data-rv="${g}"]`), { opacity: 0 }, { opacity: 1, duration: LETTER_STAGGER * 4, stagger: LETTER_STAGGER, ease: 'power2.out' }, at)
+      })
+      intro.fromTo(q('[data-stair]'), { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: STAIR_GAP }, STAIR_START)
+      // IntersectionObserver, not a ScrollTrigger: it also fires when the page jumps straight to the section
+      // (anchor link, restored scroll), where onEnter was skipped and the letters stayed at opacity 0
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && flow.start === Infinity) { flow.start = performance.now() / 1000; intro.restart() }
+        // fully back above the section: empty again, so it replays next time
+        else if (!e.isIntersecting && e.boundingClientRect.top > 0) { flow.start = Infinity; intro.pause(0) }
+      }, { threshold: 0.25 })
+      io.observe(q('[data-stage]')[0])
+      // ?debug=hole shows the hole rim for tuning R_HOLE
+      const debugRing = q('[data-debug-hole]')[0] as HTMLElement | undefined
+      if (debugRing) debugRing.hidden = new URLSearchParams(location.search).get('debug') !== 'hole'
+      import('./CardScene').then(({ createCardScene }) => {
+        if (dead) return
+        scene = createCardScene(clip, TILES.map((t) => `${BASE}${t.src}`), cards, [tilt, orbit, spin], flow)
+        scene?.resize(cw())
+      })
+      const onResize = () => scene?.resize(cw())
+      ScrollTrigger.addEventListener('refresh', onResize)
+      const render = () => scene?.render()
+      gsap.ticker.add(render)
+      // radial cards (rolodex): each card spans R +- cw/2, so a small radius keeps the hollow centre tight
+      const ringR = () => Math.max(80, cw() * 1.7)
+      const deg = (i: number) => (ang(i) * 180) / Math.PI
+      // wall bleeds past the edges like the reference; on desktop it is cut at the middle (clip below), text side stays clean
+      const wallScale = () => (W() * (phone() ? 1.5 : 1.05)) / (COLS * 1.1 * cw())
 
-      // ---- scenes: fly through, neighbours cross-fade ----
-      let best = 0, bestO = -1
-      for (let k = 0; k < S; k++) {
-        const q = clamp((sp - k / S) * S), outAt = k === S - 1 ? 0.9 : 0.85
-        const o = still ? (clamp(sp * S, 0, S - 0.001) | 0) === k ? 1 : 0
-          : Math.min(k === 0 ? 1 : clamp(q / 0.15), 1 - clamp((q - outAt) / (1 - outAt)))
-        const sc = still ? 1 : (k === 0 ? 1 : 0.94 + 0.06 * clamp(q / 0.15)) + 0.08 * clamp((q - outAt) / (1 - outAt))
-        panels[k].style.opacity = String(o)
-        panels[k].style.transform = `scale(${sc})`
-        if (o > bestO) { bestO = o; best = k }
-      }
-      if (best !== cur) {
-        cur = best
-        panels.forEach((p, k) => {
-          p.style.pointerEvents = k === cur ? 'auto' : 'none'
-          p.inert = k !== cur
-          p.setAttribute('aria-hidden', String(k !== cur))
-        })
-        dotEls.forEach((d, k) => {
-          d.style.background = k === cur ? '#fff' : 'rgba(255,255,255,.3)'
-          d.style.transform = k === cur ? 'scale(1.5)' : 'none'
-        })
-      }
+      gsap.set(pages, { autoAlpha: 0, transformPerspective: 1100 })
 
-      // ---- tiles ----
-      const open = t0 ? now - t0 : 0
-      const active: { pri: number; u: number; v: HTMLVideoElement }[] = []
-      const match = cur > 0 ? SUPER_POWERS[cur - 1].category : null
-      for (let i = 0; i < CFG.N; i++) {
-        const u = (((i / CFG.N - flow) % 1) + 1) % 1
-        const th = Math.PI * 2 * CFG.TURNS * u + flow * Math.PI
-        const cos = Math.cos(th), sin = Math.sin(th)
-        const z = zNear + (CFG.Z_FAR - zNear) * u
-        const want = match === null ? 0.7 : TILES[i].category === match ? 1 : 0.35
-        spot[i] = still ? want : spot[i] + (want - spot[i]) * (1 - Math.exp(-dt / CFG.SPOT_MS))
-        // opening: nearest first, 600ms each, ease-out sine
-        const k = still ? 1 : t0 ? Math.sin(clamp((open - u * 600) / 600) * Math.PI / 2) : 0
-        const o = Math.min(1, (1 - u) / 0.15, u / 0.1) * k * spot[i]
-        const el = els[i]
-        el.style.opacity = String(o)
-        el.style.transform = `translate(-50%,-50%) translate3d(${cos * R}px,${sin * R}px,${z}px) rotateY(${-cos * CFG.TILT_Y}deg) rotateX(${sin * CFG.TILT_X}deg) scale(${0.9 + 0.1 * k})`
-        const v = vids[i]
-        if (v) {
-          if (u < 0.75 && v.preload !== 'auto') v.preload = 'auto'
-          if (o > 0.15 && u < 0.55) active.push({ pri: want === 1 ? 0 : 1, u, v })
+      // sine eases: gentle starts/stops, so under scrub the phases blend instead of stop-and-go
+      const tl = gsap.timeline({
+        defaults: { ease: 'sine.inOut' },
+        onUpdate: () => { flow.scroll = Math.min(1, tl.time() / OPENING); scene?.invalidate() },
+      })
+
+      // 1. tunnel (premotio opening): cards sit round an empty centre; while d = 1, CardScene flies each one towards
+      //    the camera on its own loop (small and sharp far away, big and soft up close) and tumbles it, with no scroll
+      const tunnel = (i: number) => ang(i) + (rnd(i, 1) - 0.5) * 0.5
+      // radius at z = 0, as a share of the half-diagonal (a circle, not the screen's ellipse, so cards leave by every edge
+      // before they grow huge); the tunnel (CardScene) scales it from ~0.14x at birth to off-screen
+      const reach = (i: number) => (0.55 + rnd(i, 2) * 0.45) * Math.hypot(W(), H()) * 0.5
+      tl.fromTo(cards, {
+        x: (i: number) => Math.cos(tunnel(i)) * reach(i),
+        y: (i: number) => Math.sin(tunnel(i)) * reach(i),
+        z: (i: number) => -1500 + rnd(i, 3) * 1750,
+        // flat on the screen plane (2D): no X/Y tilt, just one fixed in-plane tilt per card, as in the reference frames
+        rotationX: 0,
+        rotationY: 0,
+        rotationZ: (i: number) => (rnd(i, 6) - 0.5) * 60,
+        scale: 0.85, // ~100-150px on a 1440 screen, the card size in the reference frames
+        bend: 0,
+        o: 1, d: 1,
+      }, {
+        duration: 0.3, ease: 'none',
+      }, 0)
+        // one direction only, slowing into the ring (a swing out and back read as a bounce)
+        .fromTo(orbit, { rotationZ: -40 }, { rotationZ: 0, duration: 1.3, ease: 'sine.out' }, 0)
+        .to(q('[data-copy]'), { autoAlpha: 0, y: -40, stagger: 0.05, duration: 0.25 }, COPY_OUT_AT) // up 40px and out
+
+      // 2. the same cards leave the tunnel ONE BY ONE, in ring order, and slot into a rolodex ring that fills up as
+      //    you scroll (the rest keep floating until their turn). Radial: edge-on at the front, face-on at the sides.
+        .to(cards, {
+          x: (i: number) => Math.sin(ang(i)) * ringR(), y: 0, z: (i: number) => Math.cos(ang(i)) * ringR(),
+          rotationX: 0, rotationY: (i: number) => deg(i) + 90, rotationZ: 0, scale: 1.4, bend: 0.28, // pages of a fanned book
+          d: 0, duration: 0.35, ease: 'power2.inOut', stagger: { amount: 0.85 },
+        }, 0.3)
+        // seen from above enough that the ring's top rim reads as an ellipse (reference ring)
+        .fromTo(tilt, { rotationX: 0, rotationZ: 0, x: 0, scale: 1 }, { rotationX: -22, duration: 0.6 }, 0.6)
+        .fromTo(spin, { rotationY: 0 }, { rotationY: 360, duration: 1.4, ease: 'none' }, 0.6)
+
+      // 3. peel off the top of the ring one after another and fly over into the wall
+        // amount (not each): the whole peel takes the same scroll however many cards there are
+        .to(cards, { y: () => -H() * 0.3, rotationX: -50, bend: -0.45, duration: 0.4, ease: 'power1.out', stagger: { amount: 0.45 } }, 1.7)
+        .to(cards, {
+          x: (i: number) => ((i % COLS) - (COLS - 1) / 2) * cw() * 1.1,
+          y: (i: number) => (Math.floor(i / COLS) - (ROWS - 1) / 2) * ch() * 1.08,
+          // nearest full turn, so no card spins more than half a turn on the way down; pages land flat
+          z: 0, rotationX: 0, rotationY: (i: number) => Math.round((deg(i) + 90) / 360) * 360, scale: 1, bend: 0,
+          duration: 0.5, ease: 'sine.inOut', stagger: { amount: 0.45 },
+        }, 1.95)
+        .to(tilt, { ...WALL, x: () => -W() * (phone() ? 0 : 0.24), y: 0, scale: wallScale, duration: 0.8 }, 2.0)
+        .fromTo(clip, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: () => `inset(0% ${phone() ? 0 : 50}% 0% 0%)`, duration: 0.6 }, 2.2)
+        // desktop: the heading comes back on the clean right half, as the reference does next to its wall
+        .fromTo(q('[data-side]'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.06 }, 2.4)
+
+      // 4. a wall card opens into each service page, one at a time
+      // the right-half copy stays: service pages (z-20) open over it, and it is there again between them
+      const t0 = tl.duration() + 0.1
+      pages.forEach((p, k) => {
+        const at = t0 + k * PAGE
+        const idx = LIFT[k % LIFT.length]
+        const card = cards[idx]
+        // measured when the tween first runs, so it is where the card sits on the finished wall
+        const centre = () => scene?.screenOf(idx) ?? { x: W() / 2, y: H() / 2 }
+        const side = () => (cw() * wallScale()) / 2
+        const origin = () => { const c = centre(); return `${c.x}px ${c.y}px` }
+        const shut = () => {
+          const { x: cx, y: cy } = centre(), hw = side(), hh = hw * 4 / 3
+          return `inset(${cy - hh}px ${W() - cx - hw}px ${H() - cy - hh}px ${cx - hw}px round 10px)`
         }
+        const reveal = p.querySelectorAll('[data-reveal]')
+        tl.set(card, { o: 0 }, at)
+          .set(p, { autoAlpha: 1 }, at)
+          .fromTo(p, { transformOrigin: origin, clipPath: shut, ...WALL }, {
+            clipPath: 'inset(0px 0px 0px 0px round 0px)', rotationX: 0, rotationZ: 0,
+            duration: 0.5, ease: 'power3.inOut', immediateRender: false,
+          }, at)
+          .fromTo(p.querySelector('img'), { scale: 1.2 }, { scale: 1, duration: 0.7, ease: 'none', immediateRender: false }, at)
+          .from(reveal, { autoAlpha: 0, y: 30, stagger: 0.05, duration: 0.25 }, at + 0.35)
+        if (k === pages.length - 1) return
+        // fold back into its slot on the wall so the next card can open
+        tl.to(reveal, { autoAlpha: 0, duration: 0.15 }, at + 0.8)
+          .to(p, { clipPath: shut, ...WALL, duration: 0.4, ease: 'power3.inOut' }, at + 0.85)
+          .set(p, { autoAlpha: 0 }, at + 1.25)
+          .set(card, { o: 1 }, at + 1.25)
+      })
+      tl.to({}, { duration: 0.6 }) // hold on the last page before unpinning
+
+      // premotio-style motion blur + RGB split, scaled by scroll speed (done in CardScene's shader)
+      const blur = { v: 0 }
+      const paintBlur = () => scene?.setVelocity(blur.v < 0.01 ? 0 : blur.v)
+      ScrollTrigger.create({
+        animation: tl, trigger: q('[data-stage]')[0], start: 'top top', pin: true, scrub: 0.8, invalidateOnRefresh: true,
+        end: () => `+=${tl.duration() * innerHeight * SCREENS_PER_UNIT}`,
+        onUpdate: (self) => {
+          const v = Math.min(1, Math.abs(self.getVelocity()) / 2500)
+          gsap.to(blur, { v, duration: 0.35, ease: 'power2.out', overwrite: true, onUpdate: paintBlur })
+        },
+        // past the section: canvas out of the way (and its IntersectionObserver stops all GPU work); back again on return
+        onLeave: () => { clip.style.visibility = 'hidden' },
+        onEnterBack: () => { clip.style.visibility = '' },
+      })
+
+      return () => {
+        dead = true
+        io.disconnect()
+        gsap.ticker.remove(render)
+        ScrollTrigger.removeEventListener('refresh', onResize)
+        scene?.dispose()
       }
-      if (!still) {
-        const play = new Set(active.sort((a, b) => a.pri - b.pri || a.u - b.u).slice(0, maxPlay).map((a) => a.v))
-        for (const v of vids) {
-          if (!v) continue
-          if (play.has(v)) { if (v.paused) v.play().catch(() => {}) } else if (!v.paused) v.pause()
-        }
-      }
-      raf = visible && !still ? requestAnimationFrame(frame) : 0
-    }
+    })
+    return () => removeEventListener('load', refresh)
+  }, { scope: root })
 
-    const pauseAll = () => vids.forEach((v) => v && !v.paused && v.pause())
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible) { if (!t0) t0 = performance.now(); readScroll(); run() } else pauseAll()
-    }, { rootMargin: '200px' })
-    io.observe(trackEl)
-
-    const onResize = () => {
-      cancelAnimationFrame(resizeRaf)
-      resizeRaf = requestAnimationFrame(() => { measure(); readScroll(); run() })
-    }
-    const onVis = () => { if (document.hidden) pauseAll() }
-    measure(); readScroll(); sp = target
-    addEventListener('scroll', readScroll, { passive: true })
-    addEventListener('resize', onResize)
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      io.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(resizeRaf)
-      removeEventListener('scroll', readScroll); removeEventListener('resize', onResize)
-      document.removeEventListener('visibilitychange', onVis); pauseAll()
-    }
-  }, [reduce])
-
-  const goTo = (k: number) => {
-    const t = track.current
-    if (!t) return
-    const top = t.getBoundingClientRect().top + scrollY + ((k + 0.5) / S) * (t.offsetHeight - innerHeight)
-    scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' })
-  }
-
-  const sceneCls = 'absolute left-1/2 top-1/2 flex max-h-[78svh] w-[min(1100px,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center bg-[radial-gradient(closest-side,rgba(0,0,0,.78),rgba(0,0,0,0))] px-[4vw] py-[6vh] text-center [text-shadow:0_2px_24px_rgba(0,0,0,.6)]'
+  const n = SUPER_POWERS.length
+  // art direction: the orbit headings copy the reference frames (tight Inter, not a type-scale step)
+  const head = 'text-headline font-medium' // premotio hero headline: 56 / 80 / 100px, 500, line-height 0.9
   return (
-    <section id="super-powers" aria-label="Super Powers" className="bg-black text-white">
-      <div ref={track} style={{ height: `${100 + S * 130}vh` }} className="bg-black">
-        <div ref={stage} className="sticky top-0 h-svh overflow-hidden bg-black [--t:150px]" style={{ perspective: 1000, perspectiveOrigin: '50% 50%' }}>
-          <div aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
-            {TILES.map((t, i) => (
-              <div
-                key={i}
-                ref={(el) => { tiles.current[i] = el }}
-                className="absolute left-1/2 top-1/2 aspect-square w-[var(--t)] overflow-hidden rounded-[14px] bg-gradient-to-br from-[#141414] to-plum opacity-0 will-change-[transform,opacity] [backface-visibility:visible]"
-              >
-                {t.type === 'video' ? (
-                  <video
-                    src={`${BASE}${t.src}`} poster={t.poster ? `${BASE}${t.poster}` : undefined}
-                    muted loop playsInline preload="none"
-                    onError={(e) => { e.currentTarget.style.display = 'none' }}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized
-                  <img
-                    src={`${BASE}${t.src}`} alt="" loading="lazy" decoding="async"
-                    onError={(e) => { e.currentTarget.style.display = 'none' }}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/45 px-1.5 py-0.5 font-mono text-[10px] uppercase leading-none text-[#a8a8a0]">
-                  {t.category}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="pointer-events-none absolute inset-0 z-10">
-            <section ref={(el) => { scenes.current[0] = el }} data-scene="intro" className={sceneCls}>
-              <h2 className="font-display text-[8vw] uppercase leading-none tracking-[-0.03em] md:text-[3.4vw]">Super Powers</h2>
-            </section>
-            {SUPER_POWERS.map((s, i) => (
-              <section key={s.href} ref={(el) => { scenes.current[i + 1] = el }} data-scene={s.href} className={`${sceneCls} opacity-0`}>
-                <p className="font-mono text-xs text-[#a8a8a0]">{pad(i + 2)} / {pad(S)}</p>
-                <h3 className="mt-3 text-[clamp(32px,9vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[clamp(40px,6vw,96px)]">
-                  {s.title[0]}<br />{s.title[1]}
-                </h3>
-                <p className="mt-5 max-w-[28ch] text-sm text-[#a8a8a0] md:max-w-[34ch] md:text-[clamp(14px,1.4vw,20px)]">{s.text}</p>
-                <Link href={s.href} className="mt-7 rounded-full bg-white px-7 py-3 text-sm text-night transition-transform hover:scale-105">
-                  Explore in detail
-                </Link>
-              </section>
-            ))}
-          </div>
-
-          <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 md:flex">
-            {Array.from({ length: S }, (_, k) => (
-              <button
-                key={k} type="button" ref={(el) => { dots.current[k] = el }} onClick={() => goTo(k)}
-                aria-label={k === 0 ? 'Super Powers intro' : `${SUPER_POWERS[k - 1].title[0]} ${SUPER_POWERS[k - 1].title[1]}`}
-                className="h-2 w-2 rounded-full bg-white/30"
-              />
-            ))}
+    <section ref={root} id="super-powers" aria-label="Super Powers" className="bg-canvas text-night">
+      {/* bg-canvas HERE, not only on the section: the pinned stage is its own compositing group, and difference-blended
+          copy needs an opaque backdrop inside that group or white text vanishes on the page */}
+      {/* isolate + the #f5f5f7 background ON the stage: the difference-blended copy needs an opaque backdrop inside
+          its own group, or white text vanishes on the page */}
+      <div data-stage className="relative isolate bg-canvas motion-safe:h-svh motion-safe:overflow-hidden">
+        {/* opening copy; positions measured on the reference frames (1862 x 948), in vw / vh */}
+        <div className={`pointer-events-none relative flex flex-col gap-s4 px-layout py-s8 motion-safe:absolute motion-safe:inset-0 motion-safe:block motion-safe:p-0 ${COPY_LAYER}`}>
+          <h2 data-copy aria-label="Super Powers" className="font-headline text-burst uppercase motion-safe:absolute motion-safe:left-[4.5vw] motion-safe:top-[calc(28vh-5.2vw)]">
+            <RevealLine group="L1" text="Super" />
+            <RevealLine group="L2" text="Powers" />
+          </h2>
+          <p data-copy aria-hidden className="font-headline text-burst uppercase motion-safe:absolute motion-safe:right-[4.7vw] motion-safe:top-[calc(28vh-5.2vw)] motion-safe:text-right">
+            <RevealLine group="R1" parts={['(', <MarqueeWord key="w" word="four" />, ')']} />
+            <RevealLine group="R2" text="of them" />
+          </p>
+          {/* staircase, descending left to right; each line rises out of its own mask */}
+          {SUPER_POWERS_COPY.captions.map((c, k) => (
+            <div key={c} data-copy
+              className={`overflow-hidden text-stair font-semibold motion-safe:absolute motion-safe:max-w-[18vw] ${['motion-safe:left-[29.5vw] motion-safe:top-[80vh]', 'motion-safe:left-[44.9vw] motion-safe:top-[89vh]', 'motion-safe:left-[60.4vw] motion-safe:top-[95.8vh]'][k]}`}>
+              <p data-stair>{c}</p>
+            </div>
+          ))}
+          <div className="hidden motion-safe:block motion-safe:absolute motion-safe:inset-x-layout motion-safe:bottom-[8vh] md:inset-x-auto md:bottom-auto md:left-1/2 md:right-0 md:top-1/2 md:-translate-y-1/2 md:px-[6vw]">
+            <p data-side aria-hidden className={`${head} invisible`}>Super<br />Powers</p>
+            <p data-side className="invisible mt-s4 max-w-[22rem] text-caption font-semibold">{SUPER_POWERS_COPY.side[0]}</p>
+            <p data-side className="invisible mt-s2 max-w-[22rem] text-caption font-semibold md:ml-[3.5rem] lg:ml-[8rem]">{SUPER_POWERS_COPY.side[1]}</p>
+            {/* white pill under difference = a dark pill with light text, like the reference CTA */}
+            <Link data-side href={SUPER_POWERS_COPY.cta.href} className="pointer-events-auto invisible mt-s6 flex w-fit min-h-11 items-center gap-2 rounded-pill bg-white px-6 text-small font-semibold text-black transition-opacity hover:opacity-80">
+              {SUPER_POWERS_COPY.cta.label} <span aria-hidden>→</span>
+            </Link>
           </div>
         </div>
-      </div>
-      <ul className="sr-only">
-        {SUPER_POWERS.map((s) => (
-          <li key={s.href}><Link href={s.href}>{s.title[0]} {s.title[1]}</Link>: {s.text}</li>
+
+        {/* WebGL card layer (CardScene canvas goes in here): z-15, between the copy (14 or 16, TEXT_MODE) and the service
+            pages (z-20); the fixed nav (z-100) stays above. clip-path cuts the wall at the middle. */}
+        <div data-clip aria-hidden className="pointer-events-none absolute inset-0 z-[15] motion-reduce:hidden" />
+        {/* ?debug=hole: the hole rim as a thin outline, for tuning R_HOLE (hidden otherwise) */}
+        <div aria-hidden hidden data-debug-hole className="pointer-events-none absolute left-1/2 top-1/2 z-[18] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-pink"
+          style={{ width: `${R_HOLE_VW * 2}vw`, height: `${R_HOLE_VW * 2}vw` }} />
+
+        {/* reduced motion: the burst cards held still on a ring at mid progress, around the empty hole */}
+        <div aria-hidden className="relative hidden h-svh overflow-hidden motion-reduce:block">
+          {TILES.slice(0, BURST_N).map((t, i) => {
+            const a = (angleOf(i) * Math.PI) / 180
+            return (
+              // eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized
+              <img key={i} src={`${BASE}${t.src}`} alt="" width={160} height={213} loading="lazy" decoding="async"
+                className="absolute left-1/2 top-1/2 aspect-[3/4] w-[9vw] rounded-tile object-cover"
+                style={{ transform: `translate(-50%, -50%) translate(calc(${Math.cos(a).toFixed(4)} * ${STILL_R}), calc(${Math.sin(a).toFixed(4)} * ${STILL_R})) rotate(${rotationOf(i, STILL_P).toFixed(1)}deg)` }} />
+            )
+          })}
+        </div>
+
+        {SUPER_POWERS.map((s, k) => (
+          <article key={s.href} data-page className="relative z-20 flex min-h-svh items-end overflow-hidden bg-night text-white motion-safe:invisible motion-safe:absolute motion-safe:inset-0">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized */}
+            <img src={`${BASE}/images/super-power/${s.imgs[0]}`} alt="" width={1440} height={900} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-night via-night/50 to-night/10" />
+            <div className="relative w-full px-layout pb-section">
+            <div className="mx-auto max-w-content">
+              <p data-reveal className="text-nav font-medium tabular-nums text-white/70">{pad(k + 1)} / {pad(n)}</p>
+              <h3 data-reveal className="mt-s2 font-headline text-headline leading-headline-display uppercase">
+                {s.title[0]}<br />{s.title[1]}
+              </h3>
+              <p data-reveal className="mt-s3 max-w-[34ch] text-body text-white/75">{s.text}</p>
+              <Link data-reveal href={s.href} className="mt-s4 inline-flex min-h-11 items-center rounded-pill bg-white px-7 text-small text-night transition-transform hover:scale-105">
+                Explore in detail
+              </Link>
+            </div>
+            </div>
+          </article>
         ))}
-      </ul>
+      </div>
+      {/* keyboard route to the services: the pages above only appear on scroll. Shows itself when a link has focus. */}
+      <nav aria-label="Super Powers services" className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:left-4 focus-within:top-4 focus-within:z-50 focus-within:rounded-lg focus-within:bg-white focus-within:p-4 focus-within:shadow-lg motion-reduce:hidden">
+        <ul className="flex flex-col gap-2 text-night">
+          {SUPER_POWERS.map((s) => (
+            <li key={s.href}><Link href={s.href} className="underline">{s.title[0]} {s.title[1]}</Link></li>
+          ))}
+        </ul>
+      </nav>
     </section>
   )
 }
