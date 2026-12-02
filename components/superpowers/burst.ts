@@ -11,15 +11,15 @@ export const DRIVER: 'time' | 'scroll' = 'time' // what moves the burst: seconds
 export const N = 24 // cards that take part in the burst (of the 40); the others wait hidden for the ring
 export const SCROLL_SECONDS = 6 // DRIVER 'scroll': the opening scroll plays this many seconds of the burst
 export const S0_VW = 4 // vw: start distance from the centre ("the hole")
-export const Z_START = -1500 // px (camera at +1100): far away and small at birth ...
-export const Z_END = 700 // ... close to the camera plane at the end (2.75x the size it has at z = 0)
+export const Z_START = -800 // px (camera at +1100): further away and smaller at birth (~0.6x) ...
+export const Z_END = 500 // ... close to the camera plane at the end (~1.8x the size it has at z = 0)
 export const START_ALPHA = 0.35 // faded at birth (the centre stays light, like the reference), full by 30 % of the trip
 export const TUMBLE = { start: 40, turn: 70 } // deg: random start tilt per axis, and how far it turns over a trip
 export const INTRO_FAST_FORWARD = 0.7 // trips packed into the first second so the screen fills fast ...
 export const INTRO_TAU = 0.45 // ... easing into normal speed (s)
 export const SEGMENTS = 24 // plane segments per side (the page curl bends them)
 export const BLUR_SAMPLES = 10 // shader taps for a moving card (a still card reads its texture once)
-export const BASE_W_VW = 9 // burst card width at z = 0, in vw
+export const BASE_W_VW = 11 // burst card width at z = 0, in vw (~90px at birth, ~290px at the edge on a 1440 screen)
 // text over the cards: 'blend' = ink-blend + mix-blend-mode difference above the canvas (reads ink #1d1d1f on #f5f5f7,
 // inverts over cards); 'under' = plain dark text below the canvas; 'over' = plain dark text above it
 export const TEXT_MODE: 'blend' | 'under' | 'over' = 'blend'

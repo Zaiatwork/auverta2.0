@@ -36,6 +36,7 @@ const ROWS = Math.ceil(TILES.length / COLS)
 const WALL = { rotationX: 40, rotationZ: -26 } // lean of the wall, also the start pose of each service page
 // wall cards near the middle of the visible (left) half that open into the service pages, in order
 const LIFT = [19, 20, 27, 12].filter((i) => i < TILES.length)
+const RING_SCALE = 0.72 // the ring sits at ~1/3 of the screen width, like the reference (the wall sets its own scale)
 const PEEL_GAP = 0.02 // timeline units between cards leaving the ring for the wall (all landed by ~3.0)
 const PAGE = 1.25 // timeline units per service page: open 0.5, hold, fold back 0.4
 const SCREENS_PER_UNIT = 0.7 // pinned scroll = timeline length x this, in screens (~5 screens in total)
@@ -156,7 +157,7 @@ export default function SuperPowers() {
           d: 0, duration: 0.35, ease: 'power2.inOut', stagger: { amount: 0.85 },
         }, 0.3)
         // seen from above enough that the ring's top rim reads as an ellipse (reference ring)
-        .fromTo(tilt, { rotationX: 0, rotationZ: 0, x: 0, scale: 1 }, { rotationX: () => TUNE.ringTilt, duration: 0.6 }, 0.6)
+        .fromTo(tilt, { rotationX: 0, rotationZ: 0, x: 0, scale: 1 }, { rotationX: () => TUNE.ringTilt, scale: RING_SCALE, duration: 0.6 }, 0.6)
         // a full turn, finished before the peel so the card at the back of the ring is the one on top
         .fromTo(spin, { rotationY: 0 }, { rotationY: 360, duration: 1.1, ease: 'none' }, 0.6)
 
