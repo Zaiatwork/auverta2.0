@@ -36,6 +36,7 @@ const ROWS = Math.ceil(TILES.length / COLS)
 const WALL = { rotationX: 40, rotationZ: -26 } // lean of the wall, also the start pose of each service page
 // wall cards near the middle of the visible (left) half that open into the service pages, in order
 const LIFT = [19, 20, 27, 12].filter((i) => i < TILES.length)
+const PEEL_GAP = 0.02 // timeline units between cards leaving the ring for the wall (all landed by ~3.0)
 const PAGE = 1.25 // timeline units per service page: open 0.5, hold, fold back 0.4
 const SCREENS_PER_UNIT = 0.7 // pinned scroll = timeline length x this, in screens (~5 screens in total)
 const rnd = (i: number, k: number) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s) }
@@ -151,19 +152,24 @@ export default function SuperPowers() {
         }, 0.3)
         // seen from above enough that the ring's top rim reads as an ellipse (reference ring)
         .fromTo(tilt, { rotationX: 0, rotationZ: 0, x: 0, scale: 1 }, { rotationX: () => TUNE.ringTilt, duration: 0.6 }, 0.6)
-        .fromTo(spin, { rotationY: 0 }, { rotationY: 360, duration: 1.4, ease: 'none' }, 0.6)
+        // a full turn, finished before the peel so the card at the back of the ring is the one on top
+        .fromTo(spin, { rotationY: 0 }, { rotationY: 360, duration: 1.1, ease: 'none' }, 0.6)
 
-      // 3. peel off the top of the ring one after another and fly over into the wall
-        // amount (not each): the whole peel takes the same scroll however many cards there are
-        .to(cards, { y: () => -H() * 0.3, rotationX: -50, bend: -0.45, duration: 0.4, ease: 'power1.out', stagger: { amount: 0.45 } }, 1.7)
-        .to(cards, {
-          x: (i: number) => ((i % COLS) - (COLS - 1) / 2) * cw() * 1.1,
-          y: (i: number) => (Math.floor(i / COLS) - (ROWS - 1) / 2) * ch() * 1.08,
-          // nearest full turn, so no card spins more than half a turn on the way down; pages land flat
-          z: 0, rotationX: 0, rotationY: (i: number) => Math.round((deg(i) + 90) / 360) * 360, scale: 1, bend: 0,
-          duration: 0.5, ease: 'sine.inOut', stagger: { amount: 0.45 },
-        }, 1.95)
-        .to(tilt, { ...WALL, x: () => -W() * (phone() ? 0 : 0.24), y: 0, scale: wallScale, duration: 0.8 }, 2.0)
+      // 3. one card at a time leaves the top of the ring (the back, highest on screen), arcs up and over, and lands in
+      //    its wall slot; the next follows PEEL_GAP later in ring order, so a stream flows from ring to wall
+      const back = Math.round(180 / TUNE.ringSpacing) % cards.length
+      cards.forEach((c, i) => {
+        const at = 1.7 + ((i - back + cards.length) % cards.length) * PEEL_GAP
+        tl.to(c, { y: () => -H() * 0.3, rotationX: -50, bend: -0.45, duration: 0.16, ease: 'power1.out' }, at)
+          .to(c, {
+            x: () => ((i % COLS) - (COLS - 1) / 2) * cw() * 1.1,
+            y: () => (Math.floor(i / COLS) - (ROWS - 1) / 2) * ch() * 1.08,
+            // nearest full turn, so no card spins more than half a turn on the way down; pages land flat
+            z: 0, rotationX: 0, rotationY: Math.round((deg(i) + 90) / 360) * 360, scale: 1, bend: 0,
+            duration: 0.32, ease: 'sine.inOut',
+          }, at + 0.16)
+      })
+      tl.to(tilt,{ ...WALL, x: () => -W() * (phone() ? 0 : 0.24), y: 0, scale: wallScale, duration: 0.8 }, 2.0)
         .fromTo(clip, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: () => `inset(0% ${phone() ? 0 : 50}% 0% 0%)`, duration: 0.6 }, 2.2)
         // desktop: the heading comes back on the clean right half, as the reference does next to its wall
         .fromTo(q('[data-side]'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.06 }, 2.4)
