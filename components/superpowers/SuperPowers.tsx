@@ -18,7 +18,8 @@ import {
 
 // copy vs cards (burst.ts TEXT_MODE). 'blend': ink-blend + difference above the canvas reads ink #1d1d1f on #f5f5f7 and
 // inverts wherever a card passes behind a letter.
-const COPY_LAYER = { blend: 'z-[16] text-ink-blend mix-blend-difference', under: 'z-[14] text-ink', over: 'z-[16] text-ink' }[TEXT_MODE]
+const LAYER = 'pointer-events-none relative flex flex-col gap-s4 px-layout py-s8 motion-safe:absolute motion-safe:inset-0 motion-safe:block motion-safe:p-0'
+const COPY_LAYER ={ blend: 'z-[16] text-ink-blend mix-blend-difference', under: 'z-[14] text-ink', over: 'z-[16] text-ink' }[TEXT_MODE]
 
 const OPENING = 1.5 // timeline time by which every burst card has joined the ring (DRIVER 'scroll' maps 0..this to 0..1)
 // reduced motion: the burst cards stand still, fully formed, on the R_RING circle round the empty centre
@@ -230,6 +231,24 @@ export default function SuperPowers() {
   const n = SUPER_POWERS.length
   // art direction: the orbit headings copy the reference frames (tight Inter, not a type-scale step)
   const head = 'text-headline font-medium' // premotio hero headline: 56 / 80 / 100px, 500, line-height 0.9
+  // right-half block next to the wall, drawn in both copy layers so they line up: the blend layer shows the big heading,
+  // the plain layer the captions and CTA; each keeps the other's parts as invisible spacers
+  const side = (blend: boolean) => {
+    const show = (mine: boolean) => (mine ? { 'data-side': true } : { 'aria-hidden': true })
+    const cta = 'mt-s6 flex w-fit min-h-11 items-center gap-2 rounded-pill bg-ink px-6 text-small font-semibold text-canvas [text-shadow:none]'
+    return (
+      <div className="hidden motion-safe:block motion-safe:absolute motion-safe:inset-x-layout motion-safe:bottom-[8vh] md:inset-x-auto md:bottom-auto md:left-1/2 md:right-0 md:top-1/2 md:-translate-y-1/2 md:px-[6vw]">
+        <p {...show(blend)} aria-hidden className={`${head} invisible`}>Super<br />Powers</p>
+        <p {...show(!blend)} className="invisible mt-s4 max-w-[22rem] text-caption font-semibold">{SUPER_POWERS_COPY.side[0]}</p>
+        <p {...show(!blend)} className="invisible mt-s2 max-w-[22rem] text-caption font-semibold md:ml-[3.5rem] lg:ml-[8rem]">{SUPER_POWERS_COPY.side[1]}</p>
+        {blend ? <span aria-hidden className={`invisible ${cta}`}>{SUPER_POWERS_COPY.cta.label} →</span> : (
+          <Link data-side href={SUPER_POWERS_COPY.cta.href} className={`pointer-events-auto invisible transition-opacity hover:opacity-80 ${cta}`}>
+            {SUPER_POWERS_COPY.cta.label} <span aria-hidden>→</span>
+          </Link>
+        )}
+      </div>
+    )
+  }
   return (
     <section ref={root} id="super-powers" aria-label="Super Powers" className="bg-canvas text-night">
       {/* bg-canvas HERE, not only on the section: the pinned stage is its own compositing group, and difference-blended
@@ -238,7 +257,7 @@ export default function SuperPowers() {
           its own group, or white text vanishes on the page */}
       <div data-stage className="relative isolate bg-canvas motion-safe:h-svh motion-safe:overflow-hidden">
         {/* opening copy; positions measured on the reference frames (1862 x 948), in vw / vh */}
-        <div className={`pointer-events-none relative flex flex-col gap-s4 px-layout py-s8 motion-safe:absolute motion-safe:inset-0 motion-safe:block motion-safe:p-0 ${COPY_LAYER}`}>
+        <div className={`${LAYER} ${COPY_LAYER}`}>
           <h2 data-copy aria-label="Super Powers" className="font-headline text-burst uppercase motion-safe:absolute motion-safe:left-[4.5vw] motion-safe:top-[calc(28vh-5.2vw)]">
             <RevealLine group="L1" text="Super" />
             <RevealLine group="L2" text="Powers" />
@@ -247,6 +266,11 @@ export default function SuperPowers() {
             <RevealLine group="R1" parts={['(', <MarqueeWord key="w" word="four" />, ')']} />
             <RevealLine group="R2" text="of them" />
           </p>
+          {side(true)}
+        </div>
+        {/* small copy: normal blending above the canvas, dark ink with a canvas-coloured halo, so a card passing behind
+            never hides it (difference blend made it vanish over mid-grey cards) */}
+        <div className={`${LAYER} z-[17] text-ink [text-shadow:0_0_6px_var(--color-canvas),0_0_14px_var(--color-canvas)]`}>
           {/* staircase, descending left to right; each line rises out of its own mask */}
           {SUPER_POWERS_COPY.captions.map((c, k) => (
             <div key={c} data-copy
@@ -254,15 +278,7 @@ export default function SuperPowers() {
               <p data-stair>{c}</p>
             </div>
           ))}
-          <div className="hidden motion-safe:block motion-safe:absolute motion-safe:inset-x-layout motion-safe:bottom-[8vh] md:inset-x-auto md:bottom-auto md:left-1/2 md:right-0 md:top-1/2 md:-translate-y-1/2 md:px-[6vw]">
-            <p data-side aria-hidden className={`${head} invisible`}>Super<br />Powers</p>
-            <p data-side className="invisible mt-s4 max-w-[22rem] text-caption font-semibold">{SUPER_POWERS_COPY.side[0]}</p>
-            <p data-side className="invisible mt-s2 max-w-[22rem] text-caption font-semibold md:ml-[3.5rem] lg:ml-[8rem]">{SUPER_POWERS_COPY.side[1]}</p>
-            {/* white pill under difference = a dark pill with light text, like the reference CTA */}
-            <Link data-side href={SUPER_POWERS_COPY.cta.href} className="pointer-events-auto invisible mt-s6 flex w-fit min-h-11 items-center gap-2 rounded-pill bg-white px-6 text-small font-semibold text-black transition-opacity hover:opacity-80">
-              {SUPER_POWERS_COPY.cta.label} <span aria-hidden>→</span>
-            </Link>
-          </div>
+          {side(false)}
         </div>
 
         {/* WebGL card layer (CardScene canvas goes in here): z-15, between the copy (14 or 16, TEXT_MODE) and the service
