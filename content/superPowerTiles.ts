@@ -1,6 +1,11 @@
+// PLACEHOLDERS - replace with real reels/work
 // Super Powers cards: 40 (ring of 40, then an 8 x 5 wall), the density of the premotio.com reference.
 // PLACEHOLDER media: every local site image stands in until the real reels / clips / AI visuals / UGC ads are supplied.
-// Only 28 unique images exist, so cards 29-40 reuse 1-12: on the ring a repeat sits 12 cards away, never next to itself.
+// Rights unknown (came with the v1 snapshot, look like screen grabs of other sites): articles/art-01..03,
+// workflow/framer-card, notion-card, team-card, industries/climate-landscape. Replace these first.
+// Only 28 unique images exist, so cards 29-40 reuse 1-12. A repeat is always 28 slots away: 12 cards apart on the ring,
+// 3-4 rows and 4 columns apart on the 8-wide wall, so identical images never touch (checked incl. diagonals).
+// If the image count changes, re-check: 1-4, 7-9, 13 or 39 unique images would put repeats side by side.
 // Add real media to SOURCES (no founders photos: those people are invented). For a video tile:
 // { type: 'video', src: '/video/x.mp4', poster: '/images/x.webp', category }.
 export type Category = 'reel' | 'meme' | 'ai' | 'business' | 'ugc'
