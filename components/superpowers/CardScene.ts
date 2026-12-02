@@ -14,7 +14,7 @@ const RAD = Math.PI / 180
 // opening burst: geometry, timing and look all come from ./burst.ts (the one place to tweak)
 import {
   DRIVER, N, SCROLL_SECONDS, SEGMENTS, BLUR_SAMPLES, BASE_W_VW, TUNE, BLUR_EXPOSURE, BLUR_MAX, SPEED_SMOOTHING,
-  angleOf, rotationOf, progressOf, radiusOf, scaleOf, opacityOf, openRotYOf, globalOf, introAlphaOf,
+  angleOf, clockOf, tripOf, poseOf, introAlphaOf,
 } from './burst'
 
 const vertexShader = /* glsl */ `
@@ -155,8 +155,9 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     g[0].updateMatrixWorld(true)
     // seconds into the burst: since the section entered view, or the opening scroll mapped onto the same timeline
     const tt = DRIVER === 'time' ? performance.now() / 1000 - flow.start : flow.scroll * SCROLL_SECONDS
-    const global = globalOf(tt), introAlpha = introAlphaOf(tt)
-    const base = (BASE_W_VW / 100) * w / cardW // burst cards: every one BASE_W_VW wide at scale 1
+    const clock = clockOf(tt), introAlpha = introAlphaOf(tt)
+    const active = N, period = TUNE.life
+    const base = (BASE_W_VW / 100) * w / cardW // burst cards: every one BASE_W_VW wide at z = 0
     meshes.forEach((m, i) => {
       const s = cards[i], u = uni(i), d = s.d
       place(slot, s)
@@ -164,15 +165,15 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
       mat.multiplyMatrices(g[2].matrixWorld, slot.matrix).decompose(sp, sq, ss)
       let fade = 1
       if (d > 0.001) {
-        if (i < N) {
-          const born = progressOf(i, global)
-          const p = Math.max(0, born)
-          const a = angleOf(i) * RAD, r = radiusOf(p, w)
-          free.position.set(Math.cos(a) * r, -Math.sin(a) * r, 0)
-          free.rotation.set(0, openRotYOf(r, w) * RAD, -rotationOf(i, p) * RAD)
-          free.scale.setScalar(scaleOf(r, w) * base)
-          fade = born < 0 ? 0 : opacityOf(r, w) * introAlpha
-        } else fade = 0 // not in the burst: hidden until it flies into the ring
+        const p = tripOf(i, clock, active, period)
+        if (p >= 0) {
+          // straight radial line: placed at s x (camera - z) / camera, so it projects exactly s px out whatever its depth
+          const q = poseOf(i, p, w, h), a = angleOf(i) * RAD, r = (q.s * (PERSPECTIVE - q.z)) / PERSPECTIVE
+          free.position.set(Math.cos(a) * r, -Math.sin(a) * r, q.z)
+          free.rotation.set(-q.rx * RAD, q.ry * RAD, -q.rz * RAD)
+          free.scale.setScalar(base)
+          fade = q.o * introAlpha
+        } else fade = 0 // not flying right now (or not in the burst): hidden until its turn / the ring
         free.updateMatrix()
         free.matrix.decompose(fp, fq, fs)
         sp.lerp(fp, d); sq.slerp(fq, d); ss.lerp(fs, d)
