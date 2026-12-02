@@ -210,7 +210,12 @@ export default function SuperPowers() {
         end: () => `+=${tl.duration() * innerHeight * SCREENS_PER_UNIT}`,
         onUpdate: (self) => {
           const v = Math.min(1, Math.abs(self.getVelocity()) / 2500)
-          gsap.to(blur, { v, duration: 0.35, ease: 'power2.out', overwrite: true, onUpdate: paintBlur })
+          // rise to the current speed, then settle to 0: ScrollTrigger stops calling onUpdate when scrolling stops, so
+          // without the second step a fast jump left the blur + RGB split stuck on
+          gsap.to(blur, {
+            keyframes: [{ v, duration: 0.35, ease: 'power2.out' }, { v: 0, duration: 0.5, delay: 0.15, ease: 'power2.inOut' }],
+            overwrite: true, onUpdate: paintBlur,
+          })
         },
         // past the section: canvas out of the way (and its IntersectionObserver stops all GPU work); back again on return
         onLeave: () => { clip.style.visibility = 'hidden' },
