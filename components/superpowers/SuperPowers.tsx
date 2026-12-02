@@ -102,6 +102,7 @@ export default function SuperPowers() {
         const stats = () => scene?.stats()
         ;(window as unknown as { __spStats?: typeof stats }).__spStats = stats // read by the QA scripts
         ;(window as unknown as { __spProbe?: () => number[] | undefined }).__spProbe = () => scene?.probe()
+        ;(window as unknown as { __spProbeP?: () => number[] | undefined }).__spProbeP = () => scene?.probeP()
         import('./DebugPanel').then(({ default: open }) => { if (!dead) closePanel = open(() => ScrollTrigger.refresh(), stats) })
       }
       import('./CardScene').then(({ createCardScene }) => {

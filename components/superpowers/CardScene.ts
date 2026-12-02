@@ -120,7 +120,8 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     return textures.get(src)!
   }
 
-  const meshes = srcs.map((src) => {
+  const loadedAt = new Float64Array(srcs.length).fill(Infinity)
+  const meshes = srcs.map((src, k) => {
     const uniforms = {
       ...shared, uMap: { value: null as THREE.Texture | null }, uHasMap: { value: 0 },
       uCover: { value: new THREE.Vector4(1, 1, 0, 0) }, uOpacity: { value: 1 }, uBend: { value: 0 },
@@ -137,6 +138,7 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
       uniforms.uCover.value.set(sx, sy, (1 - sx) / 2, (1 - sy) / 2)
       uniforms.uMap.value = t
       uniforms.uHasMap.value = 1
+      loadedAt[k] = performance.now() / 1000 // fade in over 0.3 s: never a grey placeholder card on screen
       dirty = true
     }).catch(() => { /* missing image: the card stays mist-grey */ })
     return m
@@ -159,6 +161,7 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
   // still, so it blends from the exact pose it was caught in; scrolled back out, it flies on from that same pose.
   const held = new Float64Array(meshes.length)
   const capture = new Float32Array(meshes.length), tripP = new Float32Array(meshes.length), tripA = new Float32Array(meshes.length)
+  const curl = new Float32Array(meshes.length), loopOf = new Float64Array(meshes.length).fill(NaN)
   let prevClock = NaN, flying = false
   const sync = () => {
     groups.forEach((s, k) => place(g[k], s))
@@ -186,27 +189,31 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
       if (d > 0.001) {
         flying = true
         const { p, loop } = tripOf(i, clock - held[i], period)
-        // straight radial line: placed at s x (camera - z) / camera, so it projects exactly s px out whatever its depth
-        const q = poseOf(i, p, w, h), a = flightAngleOf(i, loop) * RAD, r = (q.s * (PERSPECTIVE - q.z)) / PERSPECTIVE
-        free.position.set(Math.cos(a) * r, -Math.sin(a) * r, q.z)
+        // size f on screen comes from depth: z = camera - camera / f. Placed at s / f, the card projects exactly s px
+        // out on its straight radial line, at exactly f x BASE_W wide (near the camera at the end of the trip)
+        const q = poseOf(i, p, w, h), a = flightAngleOf(i, loop) * RAD, z = PERSPECTIVE - PERSPECTIVE / q.f, r = q.s / q.f
+        free.position.set(Math.cos(a) * r, -Math.sin(a) * r, z)
         free.rotation.set(-q.rx * RAD, q.ry * RAD, -q.rz * RAD)
         free.scale.setScalar(base)
         free.updateMatrix()
         free.matrix.decompose(fp, fq, fs)
         sp.lerp(fp, d); sq.slerp(fq, d); ss.lerp(fs, d)
         fade = q.o // the only opacity change: the fade-in just out of the hole
-        tripP[i] = p; tripA[i] = a
-      } else tripP[i] = 1
+        if (loop !== loopOf[i]) { loopOf[i] = loop; respawn[i] = 1 } // jumped from off screen back to the hole
+        tripP[i] = p; tripA[i] = a; curl[i] = q.curl
+      } else { tripP[i] = 1; curl[i] = 0 }
       m.position.copy(sp); m.quaternion.copy(sq); m.scale.copy(ss)
-      u.uBend.value = s.bend * b
-      u.uOpacity.value = s.o * (b + d * fade) // a captured card blends from its flight opacity to the slot's
+      u.uBend.value = s.bend * b + curl[i] * d // ring/wall curl from the timeline, a subtle own curl in flight
+      const ready = Math.min(1, Math.max(0, (performance.now() / 1000 - loadedAt[i]) / 0.3)) // texture loaded + 0.3 s
+      if (ready < 1) dirty = true
+      u.uOpacity.value = s.o * (b + d * fade) * ready // a captured card blends from its flight opacity to the slot's
       m.visible = u.uOpacity.value > 0.001
     })
   }
 
   // per-card screen speed -> motion smear. Each card's centre and local axes are projected to css px; the speed is
   // smoothed, and below TUNE.blurThreshold the smear is exactly 0 (the sharp one-read path in the shader)
-  const prev = meshes.map(() => ({ x: NaN, y: NaN })), speed = new Float32Array(meshes.length)
+  const prev = meshes.map(() => ({ x: NaN, y: NaN })), speed = new Float32Array(meshes.length), respawn = new Uint8Array(meshes.length)
   const pv = new THREE.Vector3()
   const toPx = (m: THREE.Object3D, x: number, y: number) => {
     pv.set(x, y, 0).applyMatrix4(m.matrixWorld).project(camera)
@@ -214,7 +221,8 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
   }
   let lastT = 0, scrollBoost = 0
   const stats = { inFlight: 0, inRing: 0, visible: 0 } // on-screen counts, for the dev counter
-  const probe = new Float32Array(meshes.length * 3) // last screen x, y and opacity per card (QA: popping check)
+  // QA probe, per card: screen x, y, opacity, projected width (bbox), cut by a viewport edge (0/1), smear px, texture loaded
+  const PS = 7, probe = new Float32Array(meshes.length * PS)
   const motion = () => {
     const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(1 / 240, now - lastT))
     lastT = now
@@ -223,9 +231,19 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     stats.inFlight = stats.inRing = 0
     meshes.forEach((m, i) => {
       const u = uni(i)
-      if (!m.visible) { prev[i].x = NaN; speed[i] = 0; u.uBlur.value = 0; u.uSplit.value = 0; probe[i * 3 + 2] = 0; return }
+      if (respawn[i]) { respawn[i] = 0; prev[i].x = NaN; speed[i] = 0 } // not a 1000px move: the card restarted
+      if (!m.visible) { prev[i].x = NaN; speed[i] = 0; u.uBlur.value = 0; u.uSplit.value = 0; probe[i * PS + 2] = 0; return }
       const c = toPx(m, 0, 0), ax = toPx(m, 1, 0), ay = toPx(m, 0, 1)
-      probe[i * 3] = c.x; probe[i * 3 + 1] = c.y; probe[i * 3 + 2] = u.uOpacity.value
+      { // bbox of the four corners on screen: projected size and whether a viewport edge cuts the card
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+        for (const [cx, cy] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) {
+          const q = toPx(m, cx * cardW, cy * cardW * 4 / 3); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y)
+        }
+        const inside = x1 > 0 && x0 < w && y1 > 0 && y0 < h, whole = x0 >= 0 && x1 <= w && y0 >= 0 && y1 <= h
+        const o = i * PS
+        probe[o] = c.x; probe[o + 1] = c.y; probe[o + 2] = u.uOpacity.value; pv.setFromMatrixPosition(m.matrixWorld); probe[o + 3] = cardW * m.scale.x * PERSPECTIVE / Math.max(1, PERSPECTIVE - pv.z)
+        probe[o + 4] = inside && !whole ? 1 : 0; probe[o + 6] = u.uHasMap.value
+      }
       const m00 = ax.x - c.x, m10 = ax.y - c.y, m01 = ay.x - c.x, m11 = ay.y - c.y
       const det = m00 * m11 - m01 * m10, scale = Math.sqrt(Math.abs(det)) // screen px per card px
       // on screen: the card's centre within the viewport grown by about half its size, and not faded out
@@ -237,11 +255,15 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
       prev[i].x = c.x; prev[i].y = c.y
       speed[i] += (Math.hypot(v.x, v.y) - speed[i]) * k
       if (speed[i] > 1) moving = true // keep rendering until the filter has settled
+      // captured/ring/wall cards (capture[i] -> 1): speed-gated only, so a still card is exactly sharp (crisp ring/wall)
       const over = speed[i] - TUNE.blurThreshold
       const fast = over > 0 ? Math.min(BLUR_MAX * unit, over * BLUR_EXPOSURE * TUNE.blurStrength * (1 + scrollBoost)) : 0
-      // just out of the hole: a radial smear of its own (the card is still slow there), gone by a quarter of the trip
-      const hole = (1 - capture[i]) * TUNE.holeBlur * unit * (1 - smooth(0, 0.25, tripP[i]))
-      const smear = fast + hole
+      // flying cards: strong near the hole (p < 0.3) and near the edge (p > 0.7), light mid-flight - driven by flight
+      // progress, NOT gated by the speed threshold, so it never drops to exactly 0 at the ends of a trip
+      const shape = Math.max(1 - smooth(0, 0.3, tripP[i]), smooth(0.7, 1, tripP[i]))
+      const flight = (1 - capture[i]) * TUNE.flightBlurMax * unit * shape
+      const smear = fast + flight
+      probe[i * PS + 5] = 0
       if (smear <= 0.01 || Math.abs(det) < 1e-4) { u.uBlur.value = 0; u.uSplit.value = 0; return } // still, or edge-on
       // screen direction (own motion, else radial) -> card px: invert the projected local axes (M), v_local = M^-1 v
       const dx = fast > 0 ? v.x : Math.cos(tripA[i]), dy = fast > 0 ? v.y : Math.sin(tripA[i])
@@ -249,6 +271,7 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
       u.uDir.value.set(lx / len, ly / len)
       u.uBlur.value = smear / scale
       u.uSplit.value = u.uBlur.value * TUNE.rgbSplit
+      probe[i * PS + 5] = smear
     })
     stats.visible = stats.inFlight + stats.inRing
     return moving
@@ -278,6 +301,7 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     invalidate: () => { dirty = true },
     stats: () => ({ ...stats }),
     probe: () => Array.from(probe),
+    probeP: () => Array.from(tripP), // QA only: each card's flight progress 0..1 (1 = not flying)
     render: () => {
       // free-floating cards change every frame; moving ones keep rendering until their smear has settled to 0
       if (!visible || (!dirty && !moving && !flying)) return

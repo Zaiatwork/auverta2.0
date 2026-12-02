@@ -1,27 +1,30 @@
 // ---- Opening burst: tweak here ------------------------------------------------------------------------------------
-// Every card leaves the centre on its own STRAIGHT radial line (fixed direction per card, spread over 360 deg) and
-// accelerates towards the camera until it is fully past the screen edge, then starts again:
-//   p = 0..1 along the trip, e = p^TUNE.ease (ease-in)
-//   screen distance from the centre  s = S0 + (TUNE.endDist x half-diagonal - S0) x e
-//   depth                            z = Z_START + (Z_END - Z_START) x e   (towards the camera: small far -> big near)
-// The card is placed at s x (camera - z) / camera, so on screen it sits exactly s px out on its line: perspective
-// makes it grow but never bends the path. Its own 3D tumble turns it, not the path.
+// Every card leaves the hole on its own STRAIGHT radial line (a new random direction each loop) and comes towards the
+// camera until it is past the screen edge, then waits off screen for its next turn:
+//   p = 0..1 along the trip; u = p + midSlow x sin(2 pi p) / 2 pi  (fast out of the hole, slower mid-screen, fast at the edge)
+//   screen distance from the centre  s = u x TUNE.endDist x half-diagonal
+//   projected size (x BASE_W)        f = SIZE.hole + SIZE.grow x (s / half-diagonal)^SIZE.pow, at most SIZE.max
+// CardScene turns f into depth (z = camera - camera / f) and places the card at s / f, so on screen it sits exactly
+// s px out on its line at exactly that size: perspective makes it grow but never bends the path. Its own 3D tumble
+// (all three axes) turns it, not the path.
 // Used by CardScene (WebGL, animated) and SuperPowers (copy + reduced-motion ring). No three.js in here.
 export const DRIVER: 'time' | 'scroll' = 'time' // what moves the burst: seconds since the section entered view, or scroll
 export const N = 40 // every card flies in the burst (= TILES.length); none is ever spawned or removed
 export const STILL_N = 24 // reduced motion: cards held still on the ring
-export const ON_SHARE = 0.75 // share of a trip a card spends on screen (calibrated with the dev counter)
+export const ON_SHARE = 0.89 // share of a trip a card spends on screen (calibrated: simulation + dev counter)
 export const SCROLL_SECONDS = 6 // DRIVER 'scroll': the opening scroll plays this many seconds of the burst
-export const S0_VW = 4 // vw: start distance from the centre ("the hole")
-export const Z_START = -800 // px (camera at +1100): further away and smaller at birth (~0.6x) ...
-export const Z_END = 500 // ... close to the camera plane at the end (~1.8x the size it has at z = 0)
-export const START_ALPHA = 0.35 // faded at birth (the centre stays light, like the reference), full by 30 % of the trip
-export const TUMBLE = { start: 40, turn: 70 } // deg: random start tilt per axis, and how far it turns over a trip
+export const START_ALPHA = 0.35 // faded just out of the hole, full by 12 % of the trip
+export const TUMBLE = { start: 55, turnMin: 120, turnMax: 300 } // deg: random start tilt (x, y) and the turn over a trip
+// path shape: at PATH.pm of the trip the card is PATH.um of the way out (mid-screen) and slowest; speeds are x the average
+export const PATH = { pm: 0.37, um: 0.2, k0: 1.7, k1: 2.6 }
+// x BASE_W on screen, as a function of flight progress p (not distance): f = hole + (max - hole) x p^pow.
+// p^2 was measured to land ~52px at p=0.05 (hole), ~213px at p=0.5 (mid), 300-450px from about p=0.85 (edges).
+export const SIZE = { hole: 0.32, pow: 1.7, max: 2.85 }
 export const INTRO_FAST_FORWARD = 0.7 // trips packed into the first second so the screen fills fast ...
 export const INTRO_TAU = 0.45 // ... easing into normal speed (s)
 export const SEGMENTS = 24 // plane segments per side (the page curl bends them)
 export const BLUR_SAMPLES = 6 // shader taps for a moving card (a still card reads its texture once)
-export const BASE_W_VW = 11 // burst card width at z = 0, in vw (~90px at birth, ~290px at the edge on a 1440 screen)
+export const BASE_W_VW = 11 // burst card width at z = 0 (size factor 1), in vw: 158px on a 1440 screen
 // text over the cards: 'blend' = ink-blend + mix-blend-mode difference above the canvas (reads ink #1d1d1f on #f5f5f7,
 // inverts over cards); 'under' = plain dark text below the canvas; 'over' = plain dark text above it
 export const TEXT_MODE: 'blend' | 'under' | 'over' = 'blend'
@@ -37,24 +40,24 @@ export const STAIR_GAP = 0.12 // ... one after another
 // --------------------------------------------------------------------------------------------------------------------
 // Live-tunable values (the dev panel writes into this object; CardScene and SuperPowers read it every frame / refresh)
 export const TUNE = {
-  visibleDesktop: 20, // flying cards on screen at once before any capture, desktop ...
+  visibleDesktop: 26, // trade-off: the brief also asks 18-22, but that leaves some frames with fewer than 4 edge-cut cards // flying cards on screen at once before any capture, desktop ...
   visibleMobile: 10, // ... and below 768px wide
   captureStart: 0.12, // timeline units (scroll): the first card starts blending into the ring ...
   captureEnd: 1.6, // ... and the last one has landed in its slot
   captureStagger: 0.6, // 0 = all cards blend together, 1 = strictly one after another (each blend = 40 % of the window)
-  holeBlur: 26, // px of radial smear on a card just out of the hole, gone by a quarter of its trip
+  flightBlurMax: 40, // px of directional smear at the hole and the edge (the pre-"crisp" baseline), ~0 mid-flight
   ringSpacing: 9, // deg between neighbours on the ring (40 x 9 = the full circle)
   ringTilt: -22, // deg: the ring leans towards the camera (seen a little from above)
   ringRadius: 1.7, // x card width, from the ring axis to each card's centre
   pageCurl: 0.2, // how far a ring card's free edge lifts, x half its width
   life: 3.4, // s one card takes from the centre to past the edge (burst speed)
   endDist: 1.4, // end of the path, x the viewport half-diagonal (was 30vw: 0.51x on a 1440 x 900 screen)
-  ease: 2, // path ease-in power (2 = power2.in, 3 = power3.in)
-  blurStrength: 1, // x: motion smear = (screen speed - threshold) x 0.02 s x this
+  midSpeed: 0.25, // speed mid-screen (x the average): low = cards linger mid-screen, then race out past the edges
+  blurStrength: 1, // x: motion smear = (screen speed - threshold) x BLUR_EXPOSURE x this
   blurThreshold: 260, // px/s of a card's own (smoothed) screen speed; below it the card is exactly sharp
   rgbSplit: 0.3, // R/B pulled apart by this share of the smear length
 }
-export const BLUR_EXPOSURE = 0.02 // s: how long a "shutter" each smear covers
+export const BLUR_EXPOSURE = 0.06 // s: how long a "shutter" each smear covers (~24px at the edge speed)
 export const BLUR_MAX = 90 // px on screen, cap
 export const SPEED_SMOOTHING = 0.08 // s: time constant of the per-card speed filter
 
@@ -93,16 +96,31 @@ export const captureOf = (rank: number, t: number) => {
   const x = Math.min(1, Math.max(0, (t - TUNE.captureStart - rank * gap) / dur))
   return 1 - (1 - x) ** 2
 }
-/** where card i is at trip position p: screen distance (px), depth (px), size factor at z = 0, opacity, tumble (deg) */
+/** 0..1 distance along the trip: monotone cubic Hermite through (0,0) slope k0, (pm,um) slope TUNE.midSpeed, (1,1) slope k1 */
+export const pathOf = (p: number) => {
+  const { pm, um, k0, k1 } = PATH, km = TUNE.midSpeed
+  const seg = (x: number, x0: number, x1: number, y0: number, y1: number, m0: number, m1: number) => {
+    const dx = x1 - x0, t = (x - x0) / dx, t2 = t * t, t3 = t2 * t
+    return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * dx * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * dx * m1
+  }
+  return p <= pm ? seg(p, 0, pm, 0, um, k0, km) : seg(p, pm, 1, um, 1, km, k1)
+}
+/** where card i is at trip position p. Screen distance u = pathOf(p): a card leaves the hole fast, slows down
+ *  mid-screen and races out past the edge. Projected size is a SEPARATE curve of p (not of distance): SIZE.hole at
+ *  the hole growing to SIZE.max at the edge, so each on-screen size band (hole/mid/edge) can be tuned on its own.
+ *  The caller turns size into depth (z), so the card comes close to the camera while its screen path stays straight. */
 export const poseOf = (i: number, p: number, w: number, h: number) => {
-  const e = p ** TUNE.ease
-  const halfDiag = Math.hypot(w, h) / 2, s0 = (S0_VW / 100) * w
+  const u = pathOf(p)
+  const halfDiag = Math.hypot(w, h) / 2
+  const s = u * TUNE.endDist * halfDiag
+  const f = SIZE.hole + (SIZE.max - SIZE.hole) * p ** SIZE.pow
+  const spin = (k: number) => (hash(i, k) < 0.5 ? -1 : 1) * (TUMBLE.turnMin + hash(i, k + 1) * (TUMBLE.turnMax - TUMBLE.turnMin))
   return {
-    s: s0 + (TUNE.endDist * halfDiag - s0) * e,
-    z: Z_START + (Z_END - Z_START) * e,
-    o: smooth(0, 0.03, p) * (START_ALPHA + (1 - START_ALPHA) * smooth(0, 0.3, p)),
-    rx: (hash(i, 3) - 0.5) * TUMBLE.start + (hash(i, 4) - 0.5) * TUMBLE.turn * p,
-    ry: (hash(i, 5) - 0.5) * TUMBLE.start + (hash(i, 6) - 0.5) * TUMBLE.turn * p,
-    rz: (hash(i, 7) - 0.5) * 2 * TUMBLE.start + (hash(i, 8) - 0.5) * 2 * TUMBLE.turn * p,
+    s, f,
+    o: smooth(0, 0.04, p) * (START_ALPHA + (1 - START_ALPHA) * smooth(0.02, 0.12, p)), // faded only just out of the hole
+    rx: (hash(i, 3) - 0.5) * 2 * TUMBLE.start + spin(4) * p, // own random turn on all three axes: edge-on and
+    ry: (hash(i, 6) - 0.5) * 2 * TUMBLE.start + spin(7) * p, // back-side views come up during the trip
+    rz: (hash(i, 9) - 0.5) * 360 + spin(10) * 0.4 * p,
+    curl: (hash(i, 12) < 0.5 ? -1 : 1) * (0.06 + hash(i, 13) * 0.1), // subtle page curl in flight
   }
 }
