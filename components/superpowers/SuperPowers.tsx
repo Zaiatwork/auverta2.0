@@ -12,7 +12,7 @@ import type { CardScene, CardState, GroupState } from './CardScene'
 import MarqueeWord from './MarqueeWord'
 import RevealLine from './RevealLine'
 import {
-  TEXT_MODE, R_HOLE_VW, R_RING_VW, N as BURST_N, angleOf, rotationOf, TUNE,
+  TEXT_MODE, R_HOLE_VW, R_RING_VW, STILL_N as BURST_N, angleOf, rotationOf, TUNE,
   LETTER_STAGGER, LINE_DELAY, RIGHT_DELAY, STAIR_START, STAIR_GAP,
 } from './burst'
 
@@ -40,7 +40,6 @@ const RING_SCALE = 0.72 // the ring sits at ~1/3 of the screen width, like the r
 const PEEL_GAP = 0.02 // timeline units between cards leaving the ring for the wall (all landed by ~3.0)
 const PAGE = 1.25 // timeline units per service page: open 0.5, hold, fold back 0.4
 const SCREENS_PER_UNIT = 0.7 // pinned scroll = timeline length x this, in screens (~5 screens in total)
-const rnd = (i: number, k: number) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s) }
 const pad = (n: number) => String(n).padStart(2, '0')
 // staircase captions: desktop positions measured on the reference; phones get a shallower step under the burst
 const STAIR = [
@@ -66,7 +65,7 @@ export default function SuperPowers() {
       const pages = q('[data-page]') as HTMLElement[]
       const clip = q('[data-clip]')[0] as HTMLElement
       // cards and their nested groups are plain state in CSS terms (px, deg, y down); CardScene draws them in WebGL
-      const cards: CardState[] = TILES.map(() => ({ x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, bend: 0, o: 1, d: 1 }))
+      const cards: CardState[] = TILES.map(() => ({ x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, bend: 0, o: 1 }))
       const [tilt, orbit, spin]: GroupState[] = [0, 1, 2].map(() => ({ x: 0, y: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1 }))
       const W = () => innerWidth, H = () => innerHeight
       const phone = () => W() < 768
@@ -77,7 +76,7 @@ export default function SuperPowers() {
       let scene: CardScene | null = null
       let dead = false
       // start: when the section entered view (the burst is empty before); scroll: opening scroll progress (DRIVER 'scroll')
-      const flow = { scroll: 0, start: Infinity }
+      const flow = { scroll: 0, start: Infinity, time: 0 }
 
       // opening copy, seconds after the section enters view: letters fade in left to right with a ~4-letter soft tail
       // (line 2 after line 1, right block after left), then the staircase lines rise out of their masks
@@ -122,40 +121,20 @@ export default function SuperPowers() {
       // sine eases: gentle starts/stops, so under scrub the phases blend instead of stop-and-go
       const tl = gsap.timeline({
         defaults: { ease: 'sine.inOut' },
-        onUpdate: () => { flow.scroll = Math.min(1, tl.time() / OPENING); scene?.invalidate() },
+        onUpdate: () => { flow.time = tl.time(); flow.scroll = Math.min(1, tl.time() / OPENING); scene?.invalidate() },
       })
 
-      // 1. tunnel (premotio opening): cards sit round an empty centre; while d = 1, CardScene flies each one towards
-      //    the camera on its own loop (small and sharp far away, big and soft up close) and tumbles it, with no scroll
-      const tunnel = (i: number) => ang(i) + (rnd(i, 1) - 0.5) * 0.5
-      // radius at z = 0, as a share of the half-diagonal (a circle, not the screen's ellipse, so cards leave by every edge
-      // before they grow huge); the tunnel (CardScene) scales it from ~0.14x at birth to off-screen
-      const reach = (i: number) => (0.55 + rnd(i, 2) * 0.45) * Math.hypot(W(), H()) * 0.5
-      tl.fromTo(cards, {
-        x: (i: number) => Math.cos(tunnel(i)) * reach(i),
-        y: (i: number) => Math.sin(tunnel(i)) * reach(i),
-        z: (i: number) => -1500 + rnd(i, 3) * 1750,
-        // flat on the screen plane (2D): no X/Y tilt, just one fixed in-plane tilt per card, as in the reference frames
-        rotationX: 0,
-        rotationY: 0,
-        rotationZ: (i: number) => (rnd(i, 6) - 0.5) * 60,
-        scale: 0.85, // ~100-150px on a 1440 screen, the card size in the reference frames
-        bend: 0,
-        o: 1, d: 1,
-      }, {
-        duration: 0.3, ease: 'none',
-      }, 0)
+      // 1 + 2. opening burst and capture: CardScene flies every card out of the hole on its own loop (time-driven) and,
+      //    from TUNE.captureStart to captureEnd of this timeline, pulls them one by one (fixed shuffled order) into the
+      //    slots below. Here the cards just hold their ring slots: radial like book pages, edge-on at the front.
+      const SLOT = {
+        x: (i: number) => Math.sin(ang(i)) * ringR(), y: 0, z: (i: number) => Math.cos(ang(i)) * ringR(),
+        rotationX: 0, rotationY: (i: number) => deg(i) + 90, rotationZ: 0, scale: 1.4, bend: () => TUNE.pageCurl, o: 1,
+      }
+      tl.fromTo(cards, SLOT, { ...SLOT, duration: 0.01 }, 0)
         // one direction only, slowing into the ring (a swing out and back read as a bounce)
         .fromTo(orbit, { rotationZ: -40 }, { rotationZ: 0, duration: 1.3, ease: 'sine.out' }, 0)
         .to(q('[data-copy]'), { autoAlpha: 0, y: -40, stagger: 0.05, duration: 0.25 }, COPY_OUT_AT) // up 40px and out
-
-      // 2. the same cards leave the tunnel ONE BY ONE, in ring order, and slot into a rolodex ring that fills up as
-      //    you scroll (the rest keep floating until their turn). Radial: edge-on at the front, face-on at the sides.
-        .to(cards, {
-          x: (i: number) => Math.sin(ang(i)) * ringR(), y: 0, z: (i: number) => Math.cos(ang(i)) * ringR(),
-          rotationX: 0, rotationY: (i: number) => deg(i) + 90, rotationZ: 0, scale: 1.4, bend: () => TUNE.pageCurl, // pages of a fanned book
-          d: 0, duration: 0.35, ease: 'power2.inOut', stagger: { amount: 0.85 },
-        }, 0.3)
         // seen from above enough that the ring's top rim reads as an ellipse (reference ring)
         .fromTo(tilt, { rotationX: 0, rotationZ: 0, x: 0, scale: 1 }, { rotationX: () => TUNE.ringTilt, scale: RING_SCALE, duration: 0.6 }, 0.6)
         // a full turn, finished before the peel so the card at the back of the ring is the one on top

@@ -4,8 +4,8 @@
 // Loaded with import() so three.js stays out of the first page load.
 import * as THREE from 'three'
 
-// d (0..1): how much the card is still free-floating in the opening tunnel; the timeline takes it to 0 as the card joins the ring
-export type CardState = { x: number; y: number; z: number; rotationX: number; rotationY: number; rotationZ: number; scale: number; bend: number; o: number; d: number }
+// a card's RING SLOT pose (timeline-driven). Its flight in the opening burst and the blend into the slot are worked out\n// here from time (flight) and the scrubbed timeline time (capture), so the timeline never animates them.
+export type CardState = { x: number; y: number; z: number; rotationX: number; rotationY: number; rotationZ: number; scale: number; bend: number; o: number }
 export type GroupState = { x: number; y: number; rotationX: number; rotationY: number; rotationZ: number; scale: number }
 
 export const PERSPECTIVE = 1100 // px: camera distance, same as the old CSS perspective so timeline numbers keep their meaning
@@ -15,7 +15,7 @@ export const PIXEL_RATIO_CAP = 1.5
 // opening burst: geometry, timing and look all come from ./burst.ts (the one place to tweak)
 import {
   DRIVER, N, SCROLL_SECONDS, SEGMENTS, BLUR_SAMPLES, BASE_W_VW, TUNE, BLUR_EXPOSURE, BLUR_MAX, SPEED_SMOOTHING,
-  angleOf, clockOf, tripOf, poseOf, introAlphaOf,
+  clockOf, tripOf, poseOf, flightAngleOf, captureOf, CAPTURE_RANK, ON_SHARE, smooth,
 } from './burst'
 
 const vertexShader = /* glsl */ `
@@ -81,9 +81,9 @@ void main() {
   #include <colorspace_fragment>
 }`
 
-// flow.start: seconds (performance.now) when the section entered view, Infinity before that (burst empty);
-// flow.scroll: 0..1 progress of the opening scroll, used when DRIVER is 'scroll'
-export function createCardScene(host: HTMLElement, srcs: string[], cards: CardState[], groups: GroupState[], flow: { scroll: number; start: number }) {
+// flow.start: seconds (performance.now) when the section entered view, Infinity before that (all cards parked off screen);
+// flow.scroll: 0..1 progress of the opening scroll (DRIVER 'scroll'); flow.time: the scrubbed timeline time (capture)
+export function createCardScene(host: HTMLElement, srcs: string[], cards: CardState[], groups: GroupState[], flow: { scroll: number; start: number; time: number }) {
   let renderer: THREE.WebGLRenderer
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
@@ -149,45 +149,57 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     o.rotation.set(-s.rotationX * RAD, s.rotationY * RAD, -s.rotationZ * RAD)
     o.scale.setScalar(s.scale)
   }
-  // each card has two poses: its ring slot (inside the tilt/orbit/spin groups, driven by the timeline) and its free
-  // tunnel pose (world space, so the ring spinning never drags the cards still waiting their turn). d blends them.
+  // each card has two poses: its ring slot (inside the tilt/orbit/spin groups, driven by the timeline) and its flight
+  // pose (world space, so the ring spinning never drags the cards still flying). capture b (0..1) blends them.
   const slot = new THREE.Object3D(), free = new THREE.Object3D()
   slot.rotation.order = free.rotation.order = 'ZYX'
   const sp = new THREE.Vector3(), fp = new THREE.Vector3(), sq = new THREE.Quaternion(), fq = new THREE.Quaternion()
   const ss = new THREE.Vector3(), fs = new THREE.Vector3(), mat = new THREE.Matrix4()
+  // per card: flight seconds spent "held" by the capture. While a card blends into the ring its own flight clock stands
+  // still, so it blends from the exact pose it was caught in; scrolled back out, it flies on from that same pose.
+  const held = new Float64Array(meshes.length)
+  const capture = new Float32Array(meshes.length), tripP = new Float32Array(meshes.length), tripA = new Float32Array(meshes.length)
+  let prevClock = NaN, flying = false
   const sync = () => {
     groups.forEach((s, k) => place(g[k], s))
     g[0].updateMatrixWorld(true)
     // seconds into the burst: since the section entered view, or the opening scroll mapped onto the same timeline
     const tt = DRIVER === 'time' ? performance.now() / 1000 - flow.start : flow.scroll * SCROLL_SECONDS
-    const clock = clockOf(tt), introAlpha = introAlphaOf(tt)
-    // all N cards take turns; each flies for `life` s and waits for the rest of the period, so `visible` are in flight
+    const clock = Number.isFinite(tt) ? clockOf(tt) : -Infinity
+    if (!Number.isFinite(clock)) held.fill(0) // left the section upwards: every card back to its first loop
+    const dClock = Number.isFinite(clock) && Number.isFinite(prevClock) ? Math.max(0, clock - prevClock) : 0
+    prevClock = clock
+    // all N cards share the loop; ~`visible` of the uncaptured ones are on screen at once
     const visible = Math.min(N, w < 768 ? TUNE.visibleMobile : TUNE.visibleDesktop)
-    const active = N, period = (TUNE.life * N) / visible
+    const period = Math.max(TUNE.life, (N * TUNE.life * ON_SHARE) / visible)
     const base = (BASE_W_VW / 100) * w / cardW // burst cards: every one BASE_W_VW wide at z = 0
+    flying = false
     meshes.forEach((m, i) => {
-      const s = cards[i], u = uni(i), d = s.d
+      const s = cards[i], u = uni(i)
+      const b = captureOf(CAPTURE_RANK[i], flow.time), d = 1 - b
+      capture[i] = b
+      if (b > 0) held[i] += dClock
       place(slot, s)
       slot.updateMatrix()
       mat.multiplyMatrices(g[2].matrixWorld, slot.matrix).decompose(sp, sq, ss)
       let fade = 1
       if (d > 0.001) {
-        const p = tripOf(i, clock, active, period)
-        if (p >= 0) {
-          // straight radial line: placed at s x (camera - z) / camera, so it projects exactly s px out whatever its depth
-          const q = poseOf(i, p, w, h), a = angleOf(i) * RAD, r = (q.s * (PERSPECTIVE - q.z)) / PERSPECTIVE
-          free.position.set(Math.cos(a) * r, -Math.sin(a) * r, q.z)
-          free.rotation.set(-q.rx * RAD, q.ry * RAD, -q.rz * RAD)
-          free.scale.setScalar(base)
-          fade = q.o * introAlpha
-        } else fade = 0 // not flying right now (or not in the burst): hidden until its turn / the ring
+        flying = true
+        const { p, loop } = tripOf(i, clock - held[i], period)
+        // straight radial line: placed at s x (camera - z) / camera, so it projects exactly s px out whatever its depth
+        const q = poseOf(i, p, w, h), a = flightAngleOf(i, loop) * RAD, r = (q.s * (PERSPECTIVE - q.z)) / PERSPECTIVE
+        free.position.set(Math.cos(a) * r, -Math.sin(a) * r, q.z)
+        free.rotation.set(-q.rx * RAD, q.ry * RAD, -q.rz * RAD)
+        free.scale.setScalar(base)
         free.updateMatrix()
         free.matrix.decompose(fp, fq, fs)
         sp.lerp(fp, d); sq.slerp(fq, d); ss.lerp(fs, d)
-      }
+        fade = q.o // the only opacity change: the fade-in just out of the hole
+        tripP[i] = p; tripA[i] = a
+      } else tripP[i] = 1
       m.position.copy(sp); m.quaternion.copy(sq); m.scale.copy(ss)
-      u.uBend.value = s.bend
-      u.uOpacity.value = s.o * (1 - d + d * fade)
+      u.uBend.value = s.bend * b
+      u.uOpacity.value = s.o * (b + d * fade) // a captured card blends from its flight opacity to the slot's
       m.visible = u.uOpacity.value > 0.001
     })
   }
@@ -201,32 +213,44 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     return { x: ((pv.x + 1) / 2) * w, y: ((1 - pv.y) / 2) * h }
   }
   let lastT = 0, scrollBoost = 0
+  const stats = { inFlight: 0, inRing: 0, visible: 0 } // on-screen counts, for the dev counter
+  const probe = new Float32Array(meshes.length * 3) // last screen x, y and opacity per card (QA: popping check)
   const motion = () => {
     const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(1 / 240, now - lastT))
     lastT = now
-    const k = 1 - Math.exp(-dt / SPEED_SMOOTHING)
+    const k = 1 - Math.exp(-dt / SPEED_SMOOTHING), unit = w / 1440
     let moving = false
+    stats.inFlight = stats.inRing = 0
     meshes.forEach((m, i) => {
       const u = uni(i)
-      if (!m.visible) { prev[i].x = NaN; speed[i] = 0; u.uBlur.value = 0; return }
-      const c = toPx(m, 0, 0)
+      if (!m.visible) { prev[i].x = NaN; speed[i] = 0; u.uBlur.value = 0; u.uSplit.value = 0; probe[i * 3 + 2] = 0; return }
+      const c = toPx(m, 0, 0), ax = toPx(m, 1, 0), ay = toPx(m, 0, 1)
+      probe[i * 3] = c.x; probe[i * 3 + 1] = c.y; probe[i * 3 + 2] = u.uOpacity.value
+      const m00 = ax.x - c.x, m10 = ax.y - c.y, m01 = ay.x - c.x, m11 = ay.y - c.y
+      const det = m00 * m11 - m01 * m10, scale = Math.sqrt(Math.abs(det)) // screen px per card px
+      // on screen: the card's centre within the viewport grown by about half its size, and not faded out
+      const half = (cardW * 0.7) * scale
+      if (c.x > -half && c.x < w + half && c.y > -half && c.y < h + half && u.uOpacity.value > 0.05) {
+        if (capture[i] > 0) stats.inRing++; else stats.inFlight++
+      }
       const v = Number.isNaN(prev[i].x) ? { x: 0, y: 0 } : { x: (c.x - prev[i].x) / dt, y: (c.y - prev[i].y) / dt }
       prev[i].x = c.x; prev[i].y = c.y
       speed[i] += (Math.hypot(v.x, v.y) - speed[i]) * k
-      const over = speed[i] - TUNE.blurThreshold
       if (speed[i] > 1) moving = true // keep rendering until the filter has settled
-      if (over <= 0) { u.uBlur.value = 0; u.uSplit.value = 0; return }
-      // screen motion -> card px: invert the card's projected local axes (M), v_local = M^-1 v
-      const ax = toPx(m, 1, 0), ay = toPx(m, 0, 1)
-      const m00 = ax.x - c.x, m10 = ax.y - c.y, m01 = ay.x - c.x, m11 = ay.y - c.y
-      const det = m00 * m11 - m01 * m10
-      if (Math.abs(det) < 1e-4) { u.uBlur.value = 0; u.uSplit.value = 0; return } // edge-on: nothing to smear
-      const lx = (m11 * v.x - m01 * v.y) / det, ly = (-m10 * v.x + m00 * v.y) / det, len = Math.hypot(lx, ly) || 1
-      const smear = Math.min(BLUR_MAX * (w / 1440), over * BLUR_EXPOSURE * TUNE.blurStrength * (1 + scrollBoost))
+      const over = speed[i] - TUNE.blurThreshold
+      const fast = over > 0 ? Math.min(BLUR_MAX * unit, over * BLUR_EXPOSURE * TUNE.blurStrength * (1 + scrollBoost)) : 0
+      // just out of the hole: a radial smear of its own (the card is still slow there), gone by a quarter of the trip
+      const hole = (1 - capture[i]) * TUNE.holeBlur * unit * (1 - smooth(0, 0.25, tripP[i]))
+      const smear = fast + hole
+      if (smear <= 0.01 || Math.abs(det) < 1e-4) { u.uBlur.value = 0; u.uSplit.value = 0; return } // still, or edge-on
+      // screen direction (own motion, else radial) -> card px: invert the projected local axes (M), v_local = M^-1 v
+      const dx = fast > 0 ? v.x : Math.cos(tripA[i]), dy = fast > 0 ? v.y : Math.sin(tripA[i])
+      const lx = (m11 * dx - m01 * dy) / det, ly = (-m10 * dx + m00 * dy) / det, len = Math.hypot(lx, ly) || 1
       u.uDir.value.set(lx / len, ly / len)
-      u.uBlur.value = smear / Math.sqrt(Math.abs(det)) // screen px -> card px
+      u.uBlur.value = smear / scale
       u.uSplit.value = u.uBlur.value * TUNE.rgbSplit
     })
+    stats.visible = stats.inFlight + stats.inRing
     return moving
   }
 
@@ -252,9 +276,11 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     // scroll speed 0..1: a small global boost on top of each card's own smear (only cards already over the threshold)
     setVelocity: (v: number) => { if (scrollBoost !== v * 0.5) { scrollBoost = v * 0.5; dirty = true } },
     invalidate: () => { dirty = true },
+    stats: () => ({ ...stats }),
+    probe: () => Array.from(probe),
     render: () => {
       // free-floating cards change every frame; moving ones keep rendering until their smear has settled to 0
-      if (!visible || (!dirty && !moving && !cards.some((c) => c.d > 0.001))) return
+      if (!visible || (!dirty && !moving && !flying)) return
       sync()
       scene.updateMatrixWorld()
       moving = motion()
