@@ -156,7 +156,9 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
     // seconds into the burst: since the section entered view, or the opening scroll mapped onto the same timeline
     const tt = DRIVER === 'time' ? performance.now() / 1000 - flow.start : flow.scroll * SCROLL_SECONDS
     const clock = clockOf(tt), introAlpha = introAlphaOf(tt)
-    const active = N, period = TUNE.life
+    // all N cards take turns; each flies for `life` s and waits for the rest of the period, so `visible` are in flight
+    const visible = Math.min(N, w < 768 ? TUNE.visibleMobile : TUNE.visibleDesktop)
+    const active = N, period = (TUNE.life * N) / visible
     const base = (BASE_W_VW / 100) * w / cardW // burst cards: every one BASE_W_VW wide at z = 0
     meshes.forEach((m, i) => {
       const s = cards[i], u = uni(i), d = s.d

@@ -35,6 +35,9 @@ export const STAIR_GAP = 0.12 // ... one after another
 // --------------------------------------------------------------------------------------------------------------------
 // Live-tunable values (the dev panel writes into this object; CardScene and SuperPowers read it every frame / refresh)
 export const TUNE = {
+  visibleDesktop: 21, // cards in flight at once (of the N that take turns; ~18 of them on screen), desktop ...
+  visibleMobile: 12, // ... and below 768px wide (~10 on screen)
+  ringSpacing: 9, // deg between neighbours on the ring (40 x 9 = the full circle)
   life: 3.4, // s one card takes from the centre to past the edge (burst speed)
   endDist: 1.4, // end of the path, x the viewport half-diagonal (was 30vw: 0.51x on a 1440 x 900 screen)
   ease: 2, // path ease-in power (2 = power2.in, 3 = power3.in)

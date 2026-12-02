@@ -12,7 +12,7 @@ import type { CardScene, CardState, GroupState } from './CardScene'
 import MarqueeWord from './MarqueeWord'
 import RevealLine from './RevealLine'
 import {
-  TEXT_MODE, R_HOLE_VW, R_RING_VW, N as BURST_N, angleOf, rotationOf,
+  TEXT_MODE, R_HOLE_VW, R_RING_VW, N as BURST_N, angleOf, rotationOf, TUNE,
   LETTER_STAGGER, LINE_DELAY, RIGHT_DELAY, STAIR_START, STAIR_GAP,
 } from './burst'
 
@@ -66,10 +66,9 @@ export default function SuperPowers() {
       // cards and their nested groups are plain state in CSS terms (px, deg, y down); CardScene draws them in WebGL
       const cards: CardState[] = TILES.map(() => ({ x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, bend: 0, o: 1, d: 1 }))
       const [tilt, orbit, spin]: GroupState[] = [0, 1, 2].map(() => ({ x: 0, y: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1 }))
-      const n = cards.length
       const W = () => innerWidth, H = () => innerHeight
       const phone = () => W() < 768
-      const ang = (i: number) => (i / n) * Math.PI * 2
+      const ang = (i: number) => (i * TUNE.ringSpacing * Math.PI) / 180 // 9 deg x 40 cards = the full ring
       const cw = () => gsap.utils.clamp(64, 160, W() * 0.1) // card width in css px (3:4)
       const ch = () => (cw() * 4) / 3
 
