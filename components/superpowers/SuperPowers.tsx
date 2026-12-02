@@ -96,6 +96,11 @@ export default function SuperPowers() {
       // ?debug=hole shows the hole rim for tuning R_HOLE
       const debugRing = q('[data-debug-hole]')[0] as HTMLElement | undefined
       if (debugRing) debugRing.hidden = new URLSearchParams(location.search).get('debug') !== 'hole'
+      // dev-only tuning panel; NODE_ENV is inlined at build, so production drops this branch and lil-gui
+      let closePanel: (() => void) | undefined
+      if (process.env.NODE_ENV !== 'production') {
+        import('./DebugPanel').then(({ default: open }) => { if (!dead) closePanel = open(() => ScrollTrigger.refresh()) })
+      }
       import('./CardScene').then(({ createCardScene }) => {
         if (dead) return
         scene = createCardScene(clip, TILES.map((t) => `${BASE}${t.src}`), cards, [tilt, orbit, spin], flow)
@@ -229,6 +234,7 @@ export default function SuperPowers() {
 
       return () => {
         dead = true
+        closePanel?.()
         io.disconnect()
         gsap.ticker.remove(render)
         ScrollTrigger.removeEventListener('refresh', onResize)
