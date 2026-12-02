@@ -51,6 +51,15 @@ export const RIGHT_DELAY = 0.3 // the right block starts this long after the lef
 export const STAIR_START = 1.2 // staircase lines rise from here ...
 export const STAIR_GAP = 0.12 // ... one after another
 // --------------------------------------------------------------------------------------------------------------------
+// Live-tunable values (the dev panel writes into this object; CardScene and SuperPowers read it every frame / refresh)
+export const TUNE = {
+  blurStrength: 1, // x: motion smear = (screen speed - threshold) x 0.02 s x this
+  blurThreshold: 260, // px/s of a card's own (smoothed) screen speed; below it the card is exactly sharp
+  rgbSplit: 0.3, // R/B pulled apart by this share of the smear length
+}
+export const BLUR_EXPOSURE = 0.02 // s: how long a "shutter" each smear covers
+export const BLUR_MAX = 90 // px on screen, cap
+export const SPEED_SMOOTHING = 0.08 // s: time constant of the per-card speed filter
 
 /** px at a 1440-wide screen -> px now */
 export const unit = () => (typeof innerWidth === 'number' ? innerWidth : 1440) / 1440

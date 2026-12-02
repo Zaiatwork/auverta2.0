@@ -213,7 +213,7 @@ export default function SuperPowers() {
           // rise to the current speed, then settle to 0: ScrollTrigger stops calling onUpdate when scrolling stops, so
           // without the second step a fast jump left the blur + RGB split stuck on
           gsap.to(blur, {
-            keyframes: [{ v, duration: 0.35, ease: 'power2.out' }, { v: 0, duration: 0.5, delay: 0.15, ease: 'power2.inOut' }],
+            keyframes: [{ v, duration: 0.15, ease: 'power2.out' }, { v: 0, duration: 0.2, ease: 'power2.in' }],
             overwrite: true, onUpdate: paintBlur,
           })
         },
