@@ -39,6 +39,12 @@ const PAGE = 1.25 // timeline units per service page: open 0.5, hold, fold back 
 const SCREENS_PER_UNIT = 0.7 // pinned scroll = timeline length x this, in screens (~5 screens in total)
 const rnd = (i: number, k: number) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s) }
 const pad = (n: number) => String(n).padStart(2, '0')
+// staircase captions: desktop positions measured on the reference; phones get a shallower step under the burst
+const STAIR = [
+  'motion-safe:left-[6vw] motion-safe:top-[71vh] motion-safe:md:left-[29.5vw] motion-safe:md:top-[80vh]',
+  'motion-safe:left-[20vw] motion-safe:top-[80vh] motion-safe:md:left-[44.9vw] motion-safe:md:top-[89vh]',
+  'motion-safe:left-[34vw] motion-safe:top-[86vh] motion-safe:md:left-[60.4vw] motion-safe:md:top-[95.8vh]',
+]
 
 // Scroll story (reference frames 5-36): pages orbit round the headings -> pull into a tight spinning ring ->
 // peel off the top one by one -> settle as a tilted wall on the left -> a wall card opens into each service page.
@@ -244,7 +250,7 @@ export default function SuperPowers() {
           {/* staircase, descending left to right; each line rises out of its own mask */}
           {SUPER_POWERS_COPY.captions.map((c, k) => (
             <div key={c} data-copy
-              className={`overflow-hidden text-stair font-semibold motion-safe:absolute motion-safe:max-w-[18vw] ${['motion-safe:left-[29.5vw] motion-safe:top-[80vh]', 'motion-safe:left-[44.9vw] motion-safe:top-[89vh]', 'motion-safe:left-[60.4vw] motion-safe:top-[95.8vh]'][k]}`}>
+              className={`overflow-hidden text-stair font-semibold max-md:leading-[1.3] motion-safe:absolute motion-safe:max-w-[62vw] motion-safe:md:max-w-[18vw] ${STAIR[k]}`}>
               <p data-stair>{c}</p>
             </div>
           ))}
