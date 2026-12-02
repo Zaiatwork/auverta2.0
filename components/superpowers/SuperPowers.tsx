@@ -105,7 +105,7 @@ export default function SuperPowers() {
       const render = () => scene?.render()
       gsap.ticker.add(render)
       // radial cards (rolodex): each card spans R +- cw/2, so a small radius keeps the hollow centre tight
-      const ringR = () => Math.max(80, cw() * 1.7)
+      const ringR = () => Math.max(80, cw() * TUNE.ringRadius)
       const deg = (i: number) => (ang(i) * 180) / Math.PI
       // wall bleeds past the edges like the reference; on desktop it is cut at the middle (clip below), text side stays clean
       const wallScale = () => (W() * (phone() ? 1.5 : 1.05)) / (COLS * 1.1 * cw())
@@ -146,11 +146,11 @@ export default function SuperPowers() {
       //    you scroll (the rest keep floating until their turn). Radial: edge-on at the front, face-on at the sides.
         .to(cards, {
           x: (i: number) => Math.sin(ang(i)) * ringR(), y: 0, z: (i: number) => Math.cos(ang(i)) * ringR(),
-          rotationX: 0, rotationY: (i: number) => deg(i) + 90, rotationZ: 0, scale: 1.4, bend: 0.28, // pages of a fanned book
+          rotationX: 0, rotationY: (i: number) => deg(i) + 90, rotationZ: 0, scale: 1.4, bend: () => TUNE.pageCurl, // pages of a fanned book
           d: 0, duration: 0.35, ease: 'power2.inOut', stagger: { amount: 0.85 },
         }, 0.3)
         // seen from above enough that the ring's top rim reads as an ellipse (reference ring)
-        .fromTo(tilt, { rotationX: 0, rotationZ: 0, x: 0, scale: 1 }, { rotationX: -22, duration: 0.6 }, 0.6)
+        .fromTo(tilt, { rotationX: 0, rotationZ: 0, x: 0, scale: 1 }, { rotationX: () => TUNE.ringTilt, duration: 0.6 }, 0.6)
         .fromTo(spin, { rotationY: 0 }, { rotationY: 360, duration: 1.4, ease: 'none' }, 0.6)
 
       // 3. peel off the top of the ring one after another and fly over into the wall

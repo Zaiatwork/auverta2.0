@@ -25,8 +25,10 @@ uniform vec2 uDir;
 varying vec2 vP;
 void main() {
   vec3 p = vec3(position.xy * (uCard + 2.0 * ${PAD}.0 + abs(uDir) * uBlur), 0.0);
-  float xn = clamp(p.x / (uCard.x * 0.5), -1.0, 1.0);
-  p.z = uBend * uCard.x * 0.5 * xn * xn; // page curl: edges lift, centre stays put
+  // page curl along the width: on the ring a card's +x edge is the spine (towards the axis) and stays put, the free
+  // -x edge lifts most, like a fanned book page
+  float f = clamp((uCard.x * 0.5 - p.x) / uCard.x, 0.0, 1.0);
+  p.z = uBend * uCard.x * 0.5 * f * f;
   vP = p.xy;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`
@@ -122,7 +124,8 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
       uCover: { value: new THREE.Vector4(1, 1, 0, 0) }, uOpacity: { value: 1 }, uBend: { value: 0 },
       uBlur: { value: 0 }, uSplit: { value: 0 }, uDir: { value: new THREE.Vector2(0, 1) },
     }
-    const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true }))
+    // DoubleSide: on the ring half the pages face away from the camera and were culled (only half a ring showed)
+    const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, side: THREE.DoubleSide }))
     scene.add(m) // not under the groups: sync() blends a free (tunnel) pose with the grouped ring-slot pose
     load(src).then((t) => {
       // object-fit: cover into a 3:4 card
