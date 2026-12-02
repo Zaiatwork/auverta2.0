@@ -11,6 +11,7 @@ export type GroupState = { x: number; y: number; rotationX: number; rotationY: n
 export const PERSPECTIVE = 1100 // px: camera distance, same as the old CSS perspective so timeline numbers keep their meaning
 const PAD = 2 // px of quad around each card for the anti-aliased edge (the smear widens the quad itself)
 const RAD = Math.PI / 180
+export const PIXEL_RATIO_CAP = 1.5
 // opening burst: geometry, timing and look all come from ./burst.ts (the one place to tweak)
 import {
   DRIVER, N, SCROLL_SECONDS, SEGMENTS, BLUR_SAMPLES, BASE_W_VW, TUNE, BLUR_EXPOSURE, BLUR_MAX, SPEED_SMOOTHING,
@@ -89,7 +90,8 @@ export function createCardScene(host: HTMLElement, srcs: string[], cards: CardSt
   } catch {
     return null // no WebGL: SuperPowers still runs its service pages, just without the card layer
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  // 1.5, not 2 (measured on an Iris Xe at 2x: ring/wall 28-36 fps at 2, see the QA notes); 1x screens are unaffected
+  renderer.setPixelRatio(Math.min(devicePixelRatio, PIXEL_RATIO_CAP))
   renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
   host.appendChild(renderer.domElement)
 

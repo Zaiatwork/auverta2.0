@@ -18,7 +18,7 @@ export const TUMBLE = { start: 40, turn: 70 } // deg: random start tilt per axis
 export const INTRO_FAST_FORWARD = 0.7 // trips packed into the first second so the screen fills fast ...
 export const INTRO_TAU = 0.45 // ... easing into normal speed (s)
 export const SEGMENTS = 24 // plane segments per side (the page curl bends them)
-export const BLUR_SAMPLES = 10 // shader taps for a moving card (a still card reads its texture once)
+export const BLUR_SAMPLES = 6 // shader taps for a moving card (a still card reads its texture once)
 export const BASE_W_VW = 11 // burst card width at z = 0, in vw (~90px at birth, ~290px at the edge on a 1440 screen)
 // text over the cards: 'blend' = ink-blend + mix-blend-mode difference above the canvas (reads ink #1d1d1f on #f5f5f7,
 // inverts over cards); 'under' = plain dark text below the canvas; 'over' = plain dark text above it
