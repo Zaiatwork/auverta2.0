@@ -99,7 +99,10 @@ export default function SuperPowers() {
       // dev-only tuning panel; NODE_ENV is inlined at build, so production drops this branch and lil-gui
       let closePanel: (() => void) | undefined
       if (process.env.NODE_ENV !== 'production') {
-        import('./DebugPanel').then(({ default: open }) => { if (!dead) closePanel = open(() => ScrollTrigger.refresh()) })
+        const stats = () => scene?.stats()
+        ;(window as unknown as { __spStats?: typeof stats }).__spStats = stats // read by the QA scripts
+        ;(window as unknown as { __spProbe?: () => number[] | undefined }).__spProbe = () => scene?.probe()
+        import('./DebugPanel').then(({ default: open }) => { if (!dead) closePanel = open(() => ScrollTrigger.refresh(), stats) })
       }
       import('./CardScene').then(({ createCardScene }) => {
         if (dead) return
