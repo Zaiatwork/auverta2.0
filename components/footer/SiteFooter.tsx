@@ -1,13 +1,16 @@
 import Link from 'next/link'
 import { FOOTER_NAV, SITE } from '@/content/site'
+import FooterWordmark from './FooterWordmark'
 
+// Type, padding and gaps follow premotio's footer (design-spec/footer.json): 15px muted titles, 16px links,
+// 32 / 44 / 52px tagline, 48-64px rhythm. Colours stay ours (night instead of black, white/60 for their #98989d).
 export default function SiteFooter() {
-  const col = 'mt-5 flex flex-col gap-2 text-lg'
-  const head = 'text-xs uppercase tracking-[0.18em] text-white/50'
+  const col = 'mt-footer-list flex flex-col gap-s1 text-link font-medium'
+  const head = 'text-nav font-medium text-white/60'
   return (
-    <footer className="overflow-hidden bg-night px-5 pt-[10vh] text-white md:px-[10.8vw]">
-      <div className="rise grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <p className="col-span-2 max-w-[16ch] text-2xl md:col-span-1 font-semibold leading-tight tracking-tight md:text-[max(2vw,24px)]">{SITE.promise}</p>
+    <footer className="overflow-clip bg-night px-layout pt-footer-t text-white">
+      <div className="rise mx-auto grid max-w-content grid-cols-2 gap-x-s3 gap-y-footer-gap md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <p className="col-span-2 max-w-[16ch] text-statement font-medium md:col-span-1">{SITE.promise}</p>
 
         <nav aria-label="Footer">
           <span className={head}>Navigate</span>
@@ -29,21 +32,21 @@ export default function SiteFooter() {
 
         <div className="col-span-2 md:col-span-1">
           <span className={head}>Say hello</span>
-          <a href={`mailto:${SITE.email}`} className="mt-5 block text-lg hover:text-lime">{SITE.email}</a>
+          <a href={`mailto:${SITE.email}`} className="mt-footer-list block text-link font-medium hover:text-lime">{SITE.email}</a>
         </div>
       </div>
 
-      <p aria-hidden className="rise mt-[10vh] select-none whitespace-nowrap text-center font-display text-[19vw] uppercase md:text-[11.5vw] leading-[0.9] text-white/10">
-        Auverta
-      </p>
-
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-6 text-xs text-white/50">
-        <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
-        <div className="flex gap-6">
-          <Link href="/privacy" className="hover:text-white">Privacy</Link>
-          <Link href="/terms" className="hover:text-white">Terms</Link>
+      <FooterWordmark>
+        <div className="bg-night px-layout py-footer-b">
+          <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-s2 text-nav font-medium text-white/60">
+            <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
+            <div className="flex gap-s3">
+              <Link href="/privacy" className="hover:text-white">Privacy</Link>
+              <Link href="/terms" className="hover:text-white">Terms</Link>
+            </div>
+          </div>
         </div>
-      </div>
+      </FooterWordmark>
     </footer>
   )
 }

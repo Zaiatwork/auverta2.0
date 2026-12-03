@@ -60,3 +60,8 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 Thumbs.db
+
+# Raw owner assets, design reference dumps and QA screenshots; kept on disk, never pushed
+/res/
+/reference/
+/qa/

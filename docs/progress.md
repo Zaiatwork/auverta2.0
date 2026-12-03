@@ -61,3 +61,34 @@ Reviewers: design-critic, seo-auditor, security-reviewer and qa-perf. All four h
 1. Public contact email (currently a flagged placeholder, `hello@auverta.studio`).
 2. Whether the open performance gate should be re-measured on Vercel/CI before continuing to M3.
 3. `public/images/founders/*.jpg`: real people, confirm they agreed to publication.
+
+## Preloader handoff check (2026-11-29)
+
+Production build (`npm run build` + `next start`), headless Chrome (Playwright, `channel: chrome`), 1440 x 900, `--autoplay-policy=no-user-gesture-required`, fresh context per run. Every animation frame sampled from the first frame of the document; times are ms from that frame. "Lift" = first frame the curtain has its `-translate-y-full` class. "Rises" = first frame opacity > 0.01. Video duration read from the element: 5.000 s.
+
+Typecheck pass, lint 0 errors (14 old warnings), build pass (34/34), after the fix below.
+
+| Measure | Fresh visit | Reload (same context) | Reduced motion | Slow 4G | Video never starts |
+|---|---|---|---|---|---|
+| `data-preloader` values seen | on, lift, removed | never set | never set | on, lift, removed | on, lift, removed |
+| Curtain on first frame | display block | display none | display none | display block | display block |
+| Video first playing (ms) | 1551 | - | - | 7202 | never |
+| Lift starts (ms) | 6382 | - | - | 13914 | 9503 |
+| `video.currentTime` at lift (s) | 4.670 | - | - | 4.671 | 0 |
+| Time left in video at lift (s) | 0.330 | - | - | 0.329 | - |
+| Max header nav / first letter opacity while "on" | 0 / 0 | - | - | 0 / 0 | 0 / 0 |
+| `lift` flag set, after lift (ms) | 250 | - | - | 250 | 267 |
+| First letter rises, after lift (ms) | 284 | - | - | 285 | 301 |
+| Header nav rises, after lift (ms) | 334 | - | - | 333 | 352 |
+| Header nav first exists / rises / fully visible (ms) | 106 / 6717 / 7216 | 76 / 234 / 879 | 143 / 143 / 143 | 904 / 14247 / 14747 | 673 / 9855 / 10355 |
+| h1 `left` min / max (px) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| First letter `left` min / max (px) | 491.82 / 492 | 491.84 / 492 | 492 / 492 | 472.45 / 492 | 491.83 / 492 |
+| `html.style.overflow` ever "hidden" | no | no | no | no | no |
+| Curtain removed from DOM, after lift (ms) | 938 | - | - | 937 | 940 |
+| Curtain in DOM / `data-preloader` at end | no / gone | display none / never set | display none / never set | no / gone | no / gone |
+
+Slow 4G = DevTools preset values via CDP (latency 562.5 ms, 1.44 Mbps down, 675 kbps up). "Video never starts" = the mp4 request is held and never answered.
+
+**Fix made during the check.** The first Slow 4G run lifted mid-video: `currentTime` 2.486 s of 5 s (2.514 s left), lift at 11392 ms. The stall timer was armed once on the first `playing` event (time left + 1.5 s), so buffering later ate into it. `VideoPreloader.tsx` now measures the stall from the last frame the video moved. After the fix the Slow 4G run lifts at 4.671 s, like the fresh run.
+
+**Not met.** On reload the header nav first rises at 234 ms, not within 100 ms. The preloader is not the cause (flag never set, curtain display none from the first frame); it is the header's own `FadeIn` entrance (0.8 s, 0 to 120 ms delays) starting at first paint. Left as is: changing it is a design decision.

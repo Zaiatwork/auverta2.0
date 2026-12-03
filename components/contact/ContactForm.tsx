@@ -21,12 +21,13 @@ export default function ContactForm() {
   }
 
   const row = 'grid items-baseline gap-2 border-b border-night/20 py-5 md:grid-cols-[9rem_1fr] md:gap-8 md:py-[1.6vw]'
-  const label = 'text-xs uppercase tracking-[0.18em] text-night/60'
-  const field = 'w-full bg-transparent text-[7vw] font-semibold leading-tight tracking-tight text-night outline-none placeholder:text-night/25 md:text-[max(2.8vw,26px)]'
+  // premotio scales: 15px/500 muted labels, 24-36px/500 inputs (feature titles), headline for the title
+  const label = 'text-nav font-medium text-night/60'
+  const field = 'w-full bg-transparent text-feature font-medium text-night outline-none placeholder:text-night/25'
 
   return (
-    <div className="px-5 pb-[12vh] pt-[16vh] text-night md:px-[10.8vw]">
-      <h2 className="font-display text-[8.5vw] uppercase leading-[1.25] tracking-[-0.02em] md:text-[4.1vw]">
+    <div className="px-layout pb-[12vh] pt-[16vh] text-night">
+      <h2 className="font-headline text-headline leading-headline-display uppercase">
         {CONTACT.title[0]}<br />
         <span className="inline-flex items-center gap-[2vw]">
           {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized */}
@@ -55,7 +56,7 @@ export default function ContactForm() {
             {CONTACT.interests.map((o) => (
               <label key={o} className="cursor-pointer">
                 <input type="radio" name="interest" value={o} className="peer sr-only" />
-                <span className="block rounded-lg bg-night/10 px-4 py-1.5 text-lg text-night/50 transition-colors peer-checked:bg-night peer-checked:text-fog peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-violet md:text-[max(1.5vw,16px)]">
+                <span className="block rounded-pill border border-night/25 px-chip-x py-chip-y text-nav font-medium text-night/60 transition-colors peer-checked:border-night peer-checked:bg-night peer-checked:text-fog peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-violet">
                   {o}
                 </span>
               </label>
@@ -68,7 +69,7 @@ export default function ContactForm() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-6">
-          <button type="submit" className="rounded-lg bg-night px-8 py-3 text-xl text-fog transition-colors hover:bg-violet md:text-[max(1.6vw,18px)]">
+          <button type="submit" className="inline-flex h-btn-lg-h items-center rounded-pill bg-night px-btn-lg-x text-link font-medium text-fog transition-colors hover:bg-violet">
             Send
           </button>
           <p role="status" className="text-sm text-night/60">

@@ -18,7 +18,118 @@
   /* Fonts used in the Figma frame: Boldonse (display), Inter (UI). Both open-source, loaded in app/layout.tsx. */
   --font-display: var(--font-boldonse), 'Arial Black', sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* Headings (DESIGNSYSTEM.md structure, 2026-12-01): tall condensed caps. Antonio stands in for the paid Beni face.
+     Boldonse (font-display) stays for the AUVERTA wordmark only. */
+  --font-headline: var(--font-antonio), 'Arial Narrow', sans-serif;
+
+  /* Type scale, fluid (clamp). Utilities: text-display, text-h1 ... text-eyebrow. */
+  --text-display: clamp(3rem, 6.25vw + 1rem, 6.5rem);
+  --text-display--line-height: 1.05;
+  --text-h1: clamp(2.25rem, 5vw + 1rem, 6rem);
+  --text-h1--line-height: 1.05;
+  --text-h2: clamp(2.25rem, 3.6vw + 1rem, 4.25rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: clamp(1.25rem, 1vw + 0.9rem, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-lead: clamp(1.75rem, 3.2vw + 1rem, 3.5rem); /* big statement paragraphs */
+  --text-lead--line-height: 1.2;
+  --text-body: clamp(1rem, 0.4vw + 0.9rem, 1.25rem);
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.3;
+  --text-eyebrow--letter-spacing: 0.18em;
+  --tracking-display: -0.02em;
+
+  /* Spacing in 8px steps (named s1..s16 so Tailwind's own p-1, p-8 ... keep their meaning). */
+  --spacing-s1: 0.5rem;
+  --spacing-s2: 1rem;
+  --spacing-s3: 1.5rem;
+  --spacing-s4: 2rem;
+  --spacing-s6: 3rem;
+  --spacing-s8: 4rem;
+  --spacing-s12: 6rem;
+  --spacing-s16: 8rem;
+  /* Page gutters: "gutter" for page content and the header, "edge" for full-bleed art (contact headline, wordmark). */
+  --spacing-gutter: clamp(1.25rem, 5vw, 6rem);
+  --spacing-edge: max(1rem, 1.2vw);
+  --spacing-section: clamp(5rem, 10vw, 9rem); /* vertical padding of every content section (DESIGNSYSTEM.md: 120-140px gaps) */
+  --container-content: 82rem; /* one max content width: max-w-content (premotio --layout-content: 1312px) */
+
+  /* Radius */
+  --radius-tile: 0.875rem; /* 14px, premotio radius scale 5 / 9 / 14 / 18 / 23 */
+  --radius-card: 1.4375rem; /* 23px */
+  --radius-panel: 1.125rem; /* 18px, dropdowns */
+  --radius-pill: 9999px;
+  --shadow-card: 0 0.444rem 1.333rem rgb(29 29 31 / 0.12); /* premotio lg elevation */
+
+  /* Motion: durations are plain variables, used as duration-(--duration-base). */
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 700ms;
   --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  /* Preloader logo phase (components/common/LogoFlight.tsx): appear, hold, then fly into the header */
+  --duration-logo-appear: 400ms;
+  --duration-logo-hold: 200ms;
+  --duration-logo-flight: 600ms;
+  --ease-logo: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Premotio spec: values measured on premotio.com (design-spec/*.json, 2026-11-30). Brand colours and fonts stay ours;
+     sizes, rhythm, radii and motion are theirs. Per-breakpoint values live in :root below and are referenced here. */
+  --text-nav: 0.9375rem; /* 15px links + buttons */
+  --text-nav--line-height: 1;
+  --text-caption: 1rem; /* 16px captions */
+  --text-caption--line-height: 1.1;
+  --text-headline: var(--headline-size); /* 64 / 96 / 130px (DESIGNSYSTEM.md heading-sm .. heading-lg) */
+  --text-headline--line-height: 0.9;
+  /* DESIGNSYSTEM.md packs display lines at 0.70 (Beni); Antonio's caps are taller and touch below ~0.85 */
+  --leading-headline-display: 0.86;
+  --spacing-layout: var(--layout-margin); /* page side margin: 16 / 32 / 64px */
+  --spacing-nav-top: var(--nav-top); /* 16 / 24 / 20px */
+  --spacing-nav-h: 3.5rem; /* 56px bar */
+  --spacing-nav-pl: var(--nav-pad-l); /* 16 / 22px */
+  --spacing-nav-pr: 0.5rem; /* 8px */
+  --spacing-nav-gap: 1.75rem; /* 28px between links */
+  --spacing-btn-h: 2.5rem; /* 40px buttons, menu button is 40 x 40 */
+  --spacing-btn-x: 1.375rem; /* 22px */
+  --spacing-btn-gap: 0.625rem; /* 10px label to arrow */
+  --text-statement: var(--statement-size); /* long statements + footer tagline: 32 / 44 / 52px */
+  --text-statement--line-height: 1;
+  --text-feature: var(--feature-size); /* list item titles: 24 / 30 / 36px */
+  --text-feature--line-height: 1;
+  --text-link: 1rem; /* footer links, big buttons: 16px */
+  --text-link--line-height: 1;
+  --spacing-feature-gap: 1.25rem; /* 20px number -> title -> description */
+  --spacing-btn-lg-h: 3.25rem; /* 52px big buttons */
+  --spacing-btn-lg-x: 1.75rem; /* 28px */
+  --spacing-footer-t: var(--footer-pad-t); /* 48 / 64px */
+  --spacing-footer-b: 2rem; /* 32px */
+  --spacing-footer-gap: var(--footer-gap); /* 48 / 64px */
+  --spacing-footer-list: 0.625rem; /* 10px column title -> first link */
+  --spacing-chip-x: 0.75rem; /* number chip "01": padding 4px 12px, 1px border, pill */
+  --spacing-chip-y: 0.25rem;
+  --spacing-chip-w: 2.75rem; /* chip column width, so answers line up under their question */
+  --container-caption-w: 22rem; /* caption block: premotio's is 278px for ~70 characters, ours carry ~95 */
+  --spacing-bar-w: 1rem; /* 16 x 2px menu bars, 5px apart */
+  --spacing-bar-gap: 0.3125rem;
+  --color-canvas: #f5f5f7; /* premotio page background, used on the Super Powers stage */
+  --color-ink: #1d1d1f; /* premotio foreground; Super Powers text when not blended (TEXT_MODE 'under' / 'over') */
+  --color-ink-blend: #d8d8d8; /* with mix-blend-difference over canvas #f5f5f7 this reads exactly ink #1d1d1f */
+  /* Super Powers opening copy (measured on the owner's reference frames, 1862px wide) */
+  --text-burst: 6.7vw;
+  --text-burst--line-height: 0.9;
+  --text-burst--letter-spacing: 0; /* Antonio is already condensed; -0.04em made the "(four)" brackets collide */
+  --text-stair: clamp(14px, 1.07vw, 22px);
+  --text-stair--line-height: 1.1;
+  --text-stair--letter-spacing: -0.02em;
+  --color-glass: rgb(255 255 255 / 0.5);
+  --color-hairline: color-mix(in srgb, var(--color-night) 10%, transparent);
+  --blur-glass: 10px;
+  --duration-nav: 450ms; /* nav slide, ease-out-expo */
+  --duration-bars: 200ms; /* menu bars to X, ease-out-expo */
 
   /* LEGACY (old base, used only by routes not rebuilt yet). Delete when those pages are redone. */
   --color-abyss: #09090f;
@@ -28,6 +139,27 @@
   --color-hot-magenta: #ff2daf;
   --color-ghost-white: #f5f0ff;
   --color-paper: #f5f0ff;
+}
+
+/* Premotio breakpoints: < 768 phone, 768-1279 tablet/laptop, >= 1280 desktop (nav links show from 1280). */
+:root {
+  --layout-margin: 1rem;
+  --nav-top: 1rem;
+  --nav-pad-l: 1rem;
+  --headline-size: 4rem;
+  --logo-scale: 0.63; /* 190px Figma logo -> 120px in the phone nav bar (premotio's mark is 97px), else 1 */
+  --statement-size: 2rem;
+  --feature-size: 1.5rem;
+  --footer-pad-t: 3rem;
+  --footer-gap: 3rem;
+}
+@media (min-width: 48rem) {
+  :root { --layout-margin: 2rem; --nav-top: 1.5rem; --nav-pad-l: 1.375rem; --headline-size: 6rem; --logo-scale: 1;
+    --statement-size: 2.75rem; --feature-size: 1.875rem; --footer-gap: 4rem; }
+}
+@media (min-width: 80rem) {
+  :root { --layout-margin: 4rem; --nav-top: 1.25rem; --headline-size: 8.125rem;
+    --statement-size: 3.25rem; --feature-size: 2.25rem; --footer-pad-t: 4rem; }
 }
 
 :root {
@@ -40,7 +172,6 @@
   --col-underlay: rgba(7, 5, 14, 0.94);
   --col-border: rgba(245, 240, 255, 0.08);
   --col-glow-border: rgba(88, 33, 250, 0.3);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* /projects shell */
@@ -117,8 +248,7 @@
   transform-origin: left;
 }
 
-html {
-  scroll-behavior: smooth;
+/* no CSS smooth scroll: Lenis (SmoothScroll) smooths the wheel, and anchors (#super-powers, #flow, #contact) jump instantly past the pinned sections */html {
   background: #fff;
 }
 
@@ -137,7 +267,7 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--color-violet);
-  outline-offset: 3px;
+  outline-offset: 2px; /* premotio focus ring: 2px solid, 2px offset */
 }
 
 /* Light canvas: remaps the "ghost-white" text token to abyss so existing text-ghost-white/NN utilities become ink.
@@ -223,45 +353,6 @@ body {
   }
 }
 
-/* FoldText: letters fold open like creased paper, from the bottom edge */
-.fold-root { position: relative; }
-
-/* letters near the cursor tilt back a little (hover refold) */
-.fold-tilt {
-  display: inline-block;
-  transform-origin: 50% 100%;
-  transform: perspective(var(--fold-persp, 700px)) rotateX(calc(var(--t, 0) * var(--fold-refold, 45deg)));
-  transition: transform 0.25s ease-out;
-}
-
-/* starting state: folded, hidden, darkened like a crease */
-.fold-char {
-  display: inline-block;
-  transform-origin: 50% 100%;
-  backface-visibility: hidden;
-  opacity: 0;
-  transform: perspective(var(--fold-persp, 700px)) rotateX(var(--fold-angle, 92deg));
-  filter: brightness(calc(1 - var(--fold-crease, 0.45)));
-}
-
-.fold-in .fold-char {
-  animation: fold-open var(--fold-dur, 0.65s) cubic-bezier(0.34, 1.2, 0.64, 1)
-    calc(var(--fold-delay, 0s) + var(--i) * var(--fold-stagger, 0.045s)) both;
-}
-
-@keyframes fold-open {
-  to {
-    opacity: 1;
-    transform: perspective(var(--fold-persp, 700px)) rotateX(0deg);
-    filter: brightness(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fold-char { opacity: 1; transform: none; filter: none; animation: none !important; }
-  .fold-tilt { transform: none; transition: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .fade-in,
   .line-reveal > span {
@@ -279,6 +370,41 @@ body {
   }
 }
 
+/* Preloader logo phase (VideoPreloader + LogoFlight). VideoPreloader sets html[data-preload="run"] only while it
+   runs, so without JS or after it the header logo is simply visible. */
+html[data-preload='run'] [data-header-logo] {
+  opacity: 0; /* the flying logo stands in for it; opacity, not display, so its rect can be measured */
+}
+/* flight: one transform onto the header logo's rect + light-to-ink cross-fade, both opacity/transform only */
+.logo-flight[data-flying] {
+  transition:
+    transform var(--duration-logo-flight) var(--ease-logo),
+    opacity var(--duration-logo-flight) var(--ease-logo);
+}
+.logo-flight [data-tone] {
+  transition: opacity var(--duration-logo-flight) var(--ease-logo);
+}
+.logo-flight[data-flying] [data-tone='light'] {
+  opacity: 0;
+}
+.logo-flight[data-flying] [data-tone='ink'] {
+  opacity: 1;
+}
+/* appear: icon first, then the wordmark slides in beside it (same arrangement as the header logo) */
+.logo-flight [data-logo-icon] {
+  transform-origin: 6% 50%;
+  animation: logo-icon-in calc(var(--duration-logo-appear) * 0.6) var(--ease-out-expo) both;
+}
+.logo-flight [data-logo-word] {
+  animation: logo-word-in calc(var(--duration-logo-appear) * 0.7) var(--ease-out-expo) calc(var(--duration-logo-appear) * 0.3) both;
+}
+@keyframes logo-icon-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes logo-word-in {
+  from { opacity: 0; transform: translateX(-0.5em); }
+}
+
 /* Dramatic scroll entrance: pure CSS, no JS. Browsers without scroll-driven animations just show the element. */
 @keyframes rise {
   from { opacity: 0; transform: perspective(900px) translateY(22vh) rotateX(28deg) scale(0.86); }
@@ -294,3 +420,11 @@ body {
     }
   }
 }
+/* Preloader handoff (components/common/VideoPreloader.tsx, flag script in lib/preloader.ts).
+   html[data-preloader] exists only while the intro video plays: "on" = playing, "lift" = curtain moving. */
+html:not([data-preloader]) .preloader-curtain { display: none; }
+html[data-preloader='on'] .fade-in,
+html[data-preloader='on'] .line-reveal > span { animation-play-state: paused; }
+
+/* MarqueeWord (Super Powers heading): the strip holds "word " three times; moving one third = one word, seamless */
+@keyframes marquee-unit { to { transform: translateX(-33.3333%); } }

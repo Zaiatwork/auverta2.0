@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
-  motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform,
+  motion, useMotionValue, useScroll, useSpring, useTransform,
   type MotionValue,
 } from 'framer-motion'
+import { useReducedMotion } from '@/lib/motion' // hydration-safe, see lib/motion.ts
+import SectionHeading from '@/components/ui/SectionHeading'
+import { EYEBROW } from '@/content/sections'
 
 type Item = { title: string; href: string; img?: string; tone: string }
 
@@ -23,6 +26,7 @@ const ITEMS: Item[] = [
 const DESKTOP = { R: 640, dTheta: 58, dY: 190, perspective: 1200 }
 const COMPACT = { R: 460, dTheta: 62, dY: 170, perspective: 900 }
 type Geo = typeof DESKTOP
+const TUNNEL_VH = 350 // section height: 5 cards in ~2.5 screens of scroll
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 
@@ -61,23 +65,24 @@ function Card({ item, i, active, geo }: { item: Item; i: number; active: MotionV
         href={item.href}
         aria-label={item.title}
         style={{ pointerEvents }}
-        className="group pointer-events-auto block w-[62vw] max-w-[380px] rounded-[28px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-lime md:w-[32vw] md:max-w-[600px] md:rounded-[36px]"
+        // card width is tied to the helix radius R above (art direction), so it stays a vw/px pair
+        className="group pointer-events-auto block w-[62vw] max-w-[380px] rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime md:w-[32vw] md:max-w-[600px]"
       >
-        <span className={`relative block aspect-[4/5] overflow-hidden rounded-[28px] md:aspect-[3/2] md:rounded-[36px] ${item.tone}`}>
+        <span className={`relative block aspect-[4/5] overflow-hidden rounded-card md:aspect-[3/2] ${item.tone}`}>
           {item.img ? (
             // eslint-disable-next-line @next/next/no-img-element -- optional card art, no image set yet
             <img
-              src={`${BASE}${item.img}`} alt="" loading="lazy" decoding="async"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              src={`${BASE}${item.img}`} alt="" width={600} height={400} loading="lazy" decoding="async"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-(--duration-slow) group-hover:scale-105"
             />
           ) : (
-            <span className="absolute inset-3 rounded-[20px] border border-dashed border-white/40">
-              <span className="absolute bottom-3 left-0 right-0 text-center text-[10px] uppercase tracking-widest text-white/60">
+            <span className="absolute inset-3 rounded-tile border border-dashed border-white/40">
+              <span className="absolute bottom-3 left-0 right-0 text-center text-nav font-medium text-white/60">
                 Placeholder · image 3:2
               </span>
             </span>
           )}
-          <span className="absolute inset-0 grid place-items-center bg-black/20 p-4 text-center font-display text-[6vw] uppercase leading-[1.3] tracking-wide text-white transition-colors group-hover:bg-black/5 md:text-[1.8vw]">
+          <span className="absolute inset-0 grid place-items-center bg-black/20 p-4 text-center font-headline text-feature uppercase tracking-wide text-white transition-colors group-hover:bg-black/5">
             {item.title}
           </span>
           <motion.span aria-hidden="true" style={{ opacity: dim }} className="pointer-events-none absolute inset-0 z-10 bg-white" />
@@ -122,7 +127,7 @@ export default function ServicesTunnel({
   }
 
   const links = (
-    <nav aria-label="Our flow" className="sr-only focus-within:not-sr-only focus-within:bg-night focus-within:px-[5vw] focus-within:py-6 focus-within:text-white">
+    <nav aria-label="Our flow" className="sr-only focus-within:not-sr-only focus-within:bg-night focus-within:px-layout focus-within:py-s3 focus-within:text-white">
       <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
         {ITEMS.map((it) => (
           <li key={it.title}><Link href={it.href} className="underline-offset-4 hover:text-white hover:underline">{it.title}</Link></li>
@@ -134,15 +139,17 @@ export default function ServicesTunnel({
   if (reduce) {
     return (
       <>
-        <section id={id} className="bg-white px-[5vw] py-24 text-night">
-          <h2 className="font-display text-[12vw] uppercase leading-none tracking-[-0.02em] md:text-[6vw]">{title}</h2>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ITEMS.map((it) => (
-              <li key={it.title}>
-                <Link href={it.href} className={`block rounded-[28px] p-8 font-display text-3xl uppercase text-white ${it.tone}`}>{it.title}</Link>
-              </li>
-            ))}
-          </ul>
+        <section id={id} ref={ref} className="bg-white px-layout py-section text-night">
+          <div className="mx-auto max-w-content">
+            <SectionHeading eyebrow={EYEBROW.flow} title={title} />
+            <ul className="mt-s6 grid gap-s2 sm:grid-cols-2 lg:grid-cols-3">
+              {ITEMS.map((it) => (
+                <li key={it.title}>
+                  <Link href={it.href} className={`block rounded-card p-s4 font-headline text-feature uppercase text-white ${it.tone}`}>{it.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
         {links}
       </>
@@ -155,12 +162,12 @@ export default function ServicesTunnel({
         id={id}
         ref={ref}
         className="relative bg-white text-night"
-        style={{ height: `${(ITEMS.length + 1) * 100}vh` }}
+        style={{ height: `${TUNNEL_VH}vh` }}
       >
         <div className="sticky top-0 h-screen overflow-hidden" style={{ perspective: geo.perspective }} onPointerMove={onMove}>
-          <h2 className="pointer-events-none absolute left-[5vw] top-[11vh] z-20 font-display text-[10vw] uppercase leading-none tracking-[-0.02em] md:text-[4.1vw]">
-            {title}
-          </h2>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-layout pt-section">
+            <SectionHeading eyebrow={EYEBROW.flow} title={title} className="mx-auto max-w-content" />
+          </div>
           {/* wrappers are pointer-events-none so they never swallow clicks meant for the cards */}
           <motion.div className="pointer-events-none absolute inset-0" style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: 'preserve-3d' }}>
             <motion.div className="pointer-events-none absolute inset-0" style={{ transform: scene, transformStyle: 'preserve-3d' }}>
@@ -171,7 +178,7 @@ export default function ServicesTunnel({
           </motion.div>
           {/* edge vignette so cards fade into the section background */}
           <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_35%,white_100%)]" />
-          <p className="pointer-events-none absolute bottom-6 left-1/2 z-20 -translate-x-1/2 text-xs uppercase tracking-widest text-night/60">
+          <p className="pointer-events-none absolute bottom-6 left-1/2 z-20 -translate-x-1/2 text-nav font-medium text-night/60">
             Scroll · click a card
           </p>
         </div>

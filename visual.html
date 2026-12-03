@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Services Stack</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: #fff;
+    color: #fff;
+  }
+
+  /* Lenis recommended CSS */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+  .intro {
+    height: 100vh;
+    display: grid;
+    place-items: center;
+    color: #111;
+    font-size: clamp(40px, 7vw, 110px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+
+  /* ---------- STACK ---------- */
+  .stack { position: relative; }
+
+  .panel {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    /* z-index har panel ko JS se milta hai */
+  }
+
+  .panel-inner {
+    position: relative;
+    height: 100%;
+    padding: 110px 8vw 60px;
+    background: var(--bg);
+    border-radius: 32px 32px 0 0;
+    overflow: hidden;
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+
+  /* peeche jate waqt halka andhera */
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .head h2 {
+    font-size: clamp(36px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+  }
+  .head .num {
+    font-size: clamp(60px, 9vw, 140px);
+    line-height: .9;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+  }
+
+  .cols {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  .col { padding: 24px 28px; }
+  .col + .col { border-left: 1px solid rgba(255,255,255,.25); }
+  .col small { font-size: 14px; opacity: .9; display: block; margin-bottom: 22px; }
+  .col p { font-size: clamp(18px, 1.6vw, 24px); font-weight: 500; line-height: 1.25; }
+
+  .cta {
+    display: block;
+    margin: 28px auto;
+    padding: 14px 28px;
+    border-radius: 999px;
+    border: 0;
+    background: #fff;
+    color: #111;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .tile {
+    height: 320px;
+    border-radius: 24px;
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(255,255,255,.15);
+  }
+
+  @media (max-width: 768px) {
+    .cols, .tiles { grid-template-columns: 1fr; }
+    .col + .col { border-left: 0; border-top: 1px solid rgba(255,255,255,.25); }
+    .panel-inner { padding: 90px 6vw 40px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="intro">We cover it all.<br />Seriously.</section>
+
+<main class="stack">
+
+  <section class="panel">
+    <div class="panel-inner" style="--bg: linear-gradient(135deg,#ff6a00,#ff3d00)">
+      <div class="head"><h2>Web Design<br>&amp; Development</h2><span class="num">01</span></div>
+      <div class="cols">
+        <div class="col"><small>■ Custom design, built for conversion</small><p>We design and build websites that do not just look good. They perform.</p></div>
+        <div class="col"><small>■ Fast, scalable and mobile-first</small><p>Preview tiles show responsive layouts, conversion blocks and launch-ready page systems.</p></div>
+      </div>
+      <button class="cta">Explore in detail</button>
+      <div class="tiles"><div class="tile"></div><div class="tile"></div></div>
+      <div class="shade"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-inner" style="--bg: linear-gradient(135deg,#1b6b66,#2a9d8f 60%,#d9a45b)">
+      <div class="head"><h2>Branding<br>&amp; Identity</h2><span class="num">02</span></div>
+      <div class="cols">
+        <div class="col"><small>■ Logo and visual identity</small><p>We craft identities that make your brand impossible to ignore.</p></div>
+        <div class="col"><small>■ Brand strategy and guidelines</small><p>Visual frames show logo behavior, campaign language and identity rules in context.</p></div>
+      </div>
+      <button class="cta">Explore in detail</button>
+      <div class="tiles"><div class="tile"></div><div class="tile"></div></div>
+      <div class="shade"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-inner" style="--bg: linear-gradient(135deg,#3b1d8f,#6a3df0)">
+      <div class="head"><h2>SEO<br>&amp; Growth</h2><span class="num">03</span></div>
+      <div class="cols">
+        <div class="col"><small>■ Technical and on-page SEO</small><p>Your text here.</p></div>
+        <div class="col"><small>■ Content and link building</small><p>Your text here.</p></div>
+      </div>
+      <button class="cta">Explore in detail</button>
+      <div class="tiles"><div class="tile"></div><div class="tile"></div></div>
+      <div class="shade"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-inner" style="--bg: linear-gradient(135deg,#0f3d91,#2f80ed)">
+      <div class="head"><h2>Paid Ads<br>&amp; Performance</h2><span class="num">04</span></div>
+      <div class="cols">
+        <div class="col"><small>■ Meta, Google and TikTok ads</small><p>Your text here.</p></div>
+        <div class="col"><small>■ Tracking and optimization</small><p>Your text here.</p></div>
+      </div>
+      <button class="cta">Explore in detail</button>
+      <div class="tiles"><div class="tile"></div><div class="tile"></div></div>
+      <div class="shade"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-inner" style="--bg: linear-gradient(135deg,#8f1d5a,#ef4f91)">
+      <div class="head"><h2>Social Media<br>&amp; Content</h2><span class="num">05</span></div>
+      <div class="cols">
+        <div class="col"><small>■ Content creation</small><p>Your text here.</p></div>
+        <div class="col"><small>■ Community and reporting</small><p>Your text here.</p></div>
+      </div>
+      <button class="cta">Explore in detail</button>
+      <div class="tiles"><div class="tile"></div><div class="tile"></div></div>
+      <div class="shade"></div>
+    </div>
+  </section>
+
+</main>
+
+<section style="height:100vh;display:grid;place-items:center;color:#111;font-size:40px;font-weight:700;background:#fff;position:relative;z-index:99">
+  Next section
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ---- Smooth scrolling (Lenis + GSAP sync) ----
+  const lenis = new Lenis({ lerp: 0.09 });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  // ---- Stacking panels ----
+  const panels = gsap.utils.toArray(".panel");
+
+  panels.forEach((panel, i) => {
+    panel.style.zIndex = i + 1;               // naya panel upar aaye
+    if (i === panels.length - 1) return;      // last panel animate nahi hota
+
+    const inner = panel.querySelector(".panel-inner");
+    const shade = panel.querySelector(".shade");
+    const next  = panels[i + 1];
+
+    const tl = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: next,
+        start: "top bottom",   // agla panel screen mein enter hota hai
+        end: "top top",        // jab tak woh poori tarah upar na pahunch jaye
+        scrub: true,
+      },
+    });
+
+    tl.to(inner, {
+        scale: 0.9,
+        rotateX: 8,                 // top peeche girta hai (trapezoid look)
+        transformPerspective: 1200,
+        y: -30,})
+      .to(shade, { opacity: 0.25 }, 0);   //

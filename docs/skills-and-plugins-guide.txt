@@ -1,0 +1,336 @@
+CLAUDE CODE: SKILLS, PLUGINS, AGENTS AND MCP SERVERS
+Inventory for this machine (checked 2026-11-30, session in d:\LAB-S\auverta2.0)
+==========================================================================
+
+TOTALS
+------
+  Skills in total ........................ 222
+    - Your own skills (~/.claude/skills) .  28
+    - Skills from plugins ................ 174  (13 plugins with skills, plus gitkraken which is MCP-only)
+    - Built-in Claude Code skills ........  20
+  Plugins ................................  14
+  Subagents ..............................  21  (7 built-in, 10 from plugins, 4 in this project)
+  MCP servers ............................  ~25 (some need sign-in, one is broken; see section 5)
+
+Where they come from
+  - ~/.claude/settings.json "enabledPlugins" turns on 4 plugins:
+      frontend-design, ponytail, figma, cloudflare
+  - The other plugins (backend-design, engineering, design, searchfit-seo,
+    product-tracking-skills, modern-web-guidance, backend-performance-review,
+    building-with-typesafe-jev, anthropic-skills, gitkraken) come from your
+    claude.ai account / organisation, not from a local settings file.
+  - Project agents live in d:\LAB-S\auverta2.0\.claude\agents\
+
+
+==========================================================================
+1. HOW TO ACTIVATE THINGS (applies to everything below)
+==========================================================================
+
+SKILLS
+  a) Automatic: Claude reads every skill's one-line description and loads it
+     when your request matches. "Add a pinned scroll section with GSAP" will
+     pull gsap-scrolltrigger on its own.
+  b) Manual: type a slash command.
+       Your own skill .......... /gsap-react
+       Plugin skill ............ /figma:figma-design-to-code
+                                 /ponytail:ponytail-audit
+                                 /backend-design:design
+  c) Always-on: put it in CLAUDE.md. Your global CLAUDE.md already forces
+     ponytail (full) and lively-section-designer for website sections.
+  d) Install more: /find-skills, or copy a folder into ~/.claude/skills/<name>/
+     with a SKILL.md inside.
+
+PLUGINS
+  /plugin                 open the plugin manager (browse, install, enable, disable)
+  /plugin install <name>@<marketplace>
+  Or edit ~/.claude/settings.json -> "enabledPlugins": { "name@market": true }
+  A plugin can bundle skills, agents, slash commands, hooks and MCP servers.
+
+SUBAGENTS
+  Ask in plain words: "use the design-critic agent on the new hero",
+  or @-mention the agent name. They run in their own context and report back.
+
+MCP SERVERS
+  /mcp                    list servers, sign in (OAuth), reconnect
+  claude.ai connectors    sign in at claude.ai -> Settings -> Connectors
+  claude mcp add ...      add a local server from the terminal
+
+AUTOMATION COMMANDS (built in)
+  /loop 10m <prompt>      repeat a prompt every 10 minutes (omit interval = self-paced)
+  /schedule               cloud agent on a cron schedule, or once at a set time
+  "use a workflow" / "ultracode"   lets Claude run a multi-agent Workflow script
+  /code-review [level]    bug review of the diff; /code-review ultra = cloud multi-agent
+  /simplify               clean up the changed code
+  /ship                   commit, push, open PR, review, babysit CI until merged
+  /steward                babysit an existing PR (CI, conflicts, comments)
+  /run                    launch the app and look at it
+  /fewer-permission-prompts   allowlist the read-only commands you keep approving
+
+
+==========================================================================
+2. YOUR OWN SKILLS (28) - ~/.claude/skills
+==========================================================================
+
+DESIGN DIRECTION (pick ONE per project, they overlap and contradict each other)
+  lively-section-designer   Researches references, shows 3 concepts, builds in
+                            React + Tailwind + GSAP, verifies with Playwright.
+                            FORCED by your global CLAUDE.md for any site section.
+  design-taste-frontend     Anti-"AI slop" landing pages/portfolios, audit-first
+                            on redesigns. (v2, current)
+  design-taste-frontend-v1  Old v1 of the same. Only for backwards compatibility.
+  high-end-visual-design    Agency-level fonts, spacing, shadows, cards, motion.
+  gpt-taste                 GSAP-heavy editorial layouts, AIDA page structure,
+                            bento grids, pinning/stacking.
+  minimalist-ui             Warm monochrome, editorial, flat bento, no gradients.
+  industrial-brutalist-ui   Swiss print + terminal look, rigid grids, raw type.
+  redesign-existing-projects  Audit an existing site and lift it to premium
+                            without breaking it.
+  stitch-design-taste       Writes a DESIGN.md for Google Stitch.
+  frontend-design (plugin)  General guidance for intentional, non-template UI.
+
+IMAGE-FIRST DESIGN
+  image-to-code             Generate the design image first, then code to match it.
+  imagegen-frontend-web     One reference image per website section.
+  imagegen-frontend-mobile  Mobile app screen concepts in phone mockups (images only).
+  brandkit                  Brand-guideline boards, logo systems, identity decks.
+
+GSAP (official, 8)
+  gsap-core          tweens, easing, stagger, matchMedia, reduced motion
+  gsap-timeline      sequencing, position parameter, nesting
+  gsap-scrolltrigger pinning, scrub, scroll-linked animation, parallax
+  gsap-react         useGSAP hook, refs, cleanup in React/Next.js
+  gsap-frameworks    Vue / Svelte / Nuxt lifecycle
+  gsap-plugins       SplitText, Flip, Draggable, ScrollSmoother, SVG plugins...
+  gsap-performance   transforms only, avoid layout thrash, 60fps
+  gsap-utils         clamp, mapRange, snap, wrap, toArray...
+
+UTILITIES
+  graphify                  Turns a codebase/docs into a knowledge graph
+                            (graphify-out/). /graphify. Your CLAUDE.md says use
+                            it instead of searching the whole project.
+  context7-mcp              Fetch current library docs (pairs with context7 MCP).
+  find-skills               Find and install more skills.
+  full-output-enforcement   Forbids truncated code / "..." placeholders.
+  developing-with-streamlit Streamlit apps.
+  roll-dice                 Rolls dice. (Toy.)
+
+
+==========================================================================
+3. PLUGINS (14) AND THEIR SKILLS (174)
+==========================================================================
+
+ponytail (6)  - "lazy senior dev": smallest complete change. Always on (full).
+  ponytail, ponytail-audit (whole-repo ranked report), ponytail-review,
+  ponytail-debt, ponytail-gain, ponytail-help.
+  Switch level: /ponytail lite|full|ultra. Stop: "stop ponytail".
+
+frontend-design (1) - frontend-design:frontend-design (see section 2).
+
+figma (17) - read Figma into code and write code into Figma.
+  figma-design-to-code   MANDATORY before get_design_context (Figma -> code)
+  figma-use              MANDATORY before use_figma (edit nodes, variables)
+  figma-generate-design  push a page/screen from code into Figma
+  figma-generate-library build a design system (tokens, components) in Figma
+  figma-code-connect / figma-code-workflows   map Figma components to code
+  figma-implement-motion / figma-use-motion / figma-3d-transforms  motion
+  figma-shaders, figma-generative-plugins, figma-spec, figma-swiftui,
+  figma-create-new-file, figma-generate-diagram, figma-use-figjam,
+  figma-use-slides
+
+cloudflare (22) - Workers, Pages, Durable Objects, Wrangler, Next.js on
+  Cloudflare, Turnstile, email, sandboxes, web-perf, profiling, Zero Trust
+  (cloudflare-one). Use if you ever host on Cloudflare instead of Hostinger.
+
+backend-design (18 skills + 6 agents) - senior backend discipline.
+  Entry points: think-before-coding (run BEFORE any server code), design,
+  audit, review-migration, explain-this-query, hunt-n-plus-one.
+  Topic skills: auth-and-authorization, boring-by-default,
+  data-modeling-discipline, debugging-discipline, error-handling-as-design,
+  idempotency-and-side-effects, migration-safety, observability-by-default,
+  performance-and-scaling, query-discipline, security-discipline,
+  testing-with-discernment.
+  Agents: component-architect, boring-tech-advisor, incident-investigator,
+  incident-thinker, schema-reviewer, security-reviewer.
+
+backend-performance-review (1), building-with-typesafe-jev (1).
+
+engineering (10) - architecture, system-design, code-review, debug,
+  testing-strategy, tech-debt, documentation, deploy-checklist,
+  incident-response, standup.
+
+design (7) - design-critique, accessibility-review, design-system,
+  design-handoff, ux-copy, user-research, research-synthesis.
+
+modern-web-guidance (2) - modern web platform APIs, Chrome extensions.
+
+searchfit-seo (17 skills + 3 agents) - seo-audit, technical-seo,
+  on-page-seo, schema-markup / generate-schema, internal-linking,
+  broken-links, ai-visibility, keyword-clustering / keyword-cluster,
+  content-strategy, content-brief, create-topic, create-content,
+  translate-content / content-translation, seo-check.
+  Agents: seo-auditor, competitor-analyzer, content-strategist.
+
+product-tracking-skills (7 + 1 agent) - design a tracking plan, audit
+  current tracking, implement events, business case.
+  Agent: tracking-watchdog (flags features with no analytics).
+
+anthropic-skills (65) - mostly marketing and office files.
+  Files: docx, pdf, pptx, xlsx, docs, image, video.
+  Browser/computer: built-in-browser, chrome-browser, computer-use.
+  Research: deep-research, customer-research, competitors, competitor-profiling.
+  Copy: copywriting, copy-editing, creative-director, prompt-master.
+  Growth/marketing: cro, ab-testing, analytics, attribution, ads, ad-creative,
+  seo-audit, ai-seo, programmatic-seo, schema, site-architecture, launch,
+  pricing, offers, paywalls, signup, onboarding, popups, lead-magnets,
+  free-tools, referrals, churn-prevention, emails, cold-email, sms, social,
+  influencer-marketing, community-marketing, co-marketing, public-relations,
+  events, directory-submissions, prospecting, sales-enablement, revops,
+  product-marketing, marketing-plan, marketing-ideas, marketing-loops,
+  marketing-psychology, marketing-council, aso.
+  Other: google-workspace, morning, import-memory, skill-creator.
+
+gitkraken (MCP only) - git status/commit/branch/worktree, PRs, issues, blame.
+
+
+==========================================================================
+4. BUILT-IN CLAUDE CODE SKILLS (20)
+==========================================================================
+  loop, schedule ............. recurring / scheduled work
+  workflow-authoring ......... multi-agent Workflow scripts
+  code-review, simplify, security-review ... review the diff
+  ship, steward .............. PR to merge, babysit CI (you type them)
+  run ........................ launch and look at the app
+  init ....................... write a CLAUDE.md for a repo
+  artifact-design, artifact-diagramming, artifact-capabilities, dataviz
+                               ... shareable claude.ai pages, charts
+  claude-api ................. building with the Claude API
+  update-config, keybindings-help, fewer-permission-prompts,
+  claude-approvals, plugin-authoring ... configure Claude Code itself
+
+
+==========================================================================
+5. SUBAGENTS AND MCP SERVERS
+==========================================================================
+
+SUBAGENTS (21)
+  Built-in: general-purpose, Explore (read-only search), Plan (architect),
+    claude, claude-code-guide, statusline-setup, web-fetch.
+  This project (.claude/agents): design-critic (screenshots vs rulebook/
+    Awwwards), qa-perf (perf, a11y, runtime errors), security-reviewer,
+    seo-auditor. Run all four after every milestone.
+  Plugins: the 6 backend-design, 3 searchfit-seo and tracking-watchdog agents above.
+
+MCP SERVERS
+  Working:
+    playwright ........ drive a real browser, screenshots at 390/768/1440
+    claude-in-chrome .. drive YOUR Chrome (logged-in pages)
+    Figma ............. read/write Figma (file Qh1zXpU1ROMGVd7lY0Llqi)
+    context7 .......... current library docs
+    reactbits ......... ready animated React components
+    Higgsfield ........ AI image/video/3D/audio generation (costs credits)
+    SlidesGPT ......... slide decks
+    Claude Docs ....... living docs on claude.ai
+    hostinger-* (9) ... hosting, DNS, domains, WordPress, billing, deploy
+    cloudflare, gitkraken, claude-vscode (editor diagnostics)
+  Need sign-in (unusable until you authorise in /mcp or claude.ai connectors):
+    Brightdeck, MotionSites (x2), intercom, atlassian, datadog, linear,
+    notion, slack
+  Broken:
+    scrollhaus - endpoint moved to https://mcp.scrollhaus.ai/mcp and needs a
+    private key from your scrollhaus account. Update its URL in /mcp.
+
+
+==========================================================================
+6. BEST COMBINATIONS
+==========================================================================
+
+Rule of thumb: one design-direction skill + the matching technical skills +
+one verification loop. Stacking five taste skills makes Claude follow none.
+
+A) FIGMA SECTION -> CODE (your daily Auverta work)
+   figma:figma-design-to-code -> Figma MCP (get_design_context, screenshot)
+   + gsap-react + gsap-scrolltrigger (only if the section moves)
+   + context7 (Next.js / Tailwind v4 docs; your AGENTS.md warns Next differs)
+   + playwright screenshots 390/768/1440
+   + agents: design-critic, qa-perf
+   Prompt: "Build Figma node 51:2779 as components/<name>/. Use
+   figma-design-to-code, then screenshot at 390/768/1440 and run
+   design-critic and qa-perf."
+
+B) NEW SECTION WITH NO FIGMA (creative)
+   lively-section-designer (forced) + one of high-end-visual-design /
+   minimalist-ui as the "voice" + reactbits for ready motion pieces
+   + gsap-* + playwright. Optionally imagegen-frontend-web first to get a
+   reference image per section.
+
+C) REDESIGN / POLISH AN EXISTING PAGE
+   redesign-existing-projects -> design:design-critique ->
+   design:accessibility-review -> /simplify -> design-critic agent.
+
+D) FULL-STACK FEATURE (form, API, database)
+   backend-design:think-before-coding -> backend-design:component-architect
+   agent -> build -> backend-design:security-reviewer + incident-thinker
+   -> engineering:testing-strategy -> /code-review high.
+
+E) SHIP IT
+   PAGES=1 npm run build, typecheck, lint -> /code-review -> /ship
+   (or /steward if the PR exists) -> hostinger MCP deploy when ready.
+
+F) SEO + CONTENT
+   searchfit-seo:seo-audit (or seo-auditor agent) -> technical-seo ->
+   schema-markup -> content-strategist agent -> anthropic-skills:copywriting.
+
+G) CODEBASE HEALTH
+   /graphify (refresh the map) -> /ponytail:ponytail-audit ->
+   engineering:tech-debt -> /simplify on each fix.
+
+
+==========================================================================
+7. PARALLEL, LOOPING AND SELF-RUNNING TASKS
+==========================================================================
+
+PARALLEL
+  - Subagents: "Run design-critic, qa-perf, seo-auditor and
+    security-reviewer in parallel on the current build." Each gets its own
+    context; you get four reports.
+  - Worktrees: agents with isolation "worktree" work on separate git copies,
+    so two features can be built at once without clashing.
+  - Workflows: say "use a workflow" (or "ultracode") for a scripted fan-out,
+    e.g. "review every section in components/ across bugs, a11y and motion,
+    then verify each finding". Default size guideline here is small
+    (< 5 agents); raise it in /config -> Dynamic workflow size. Watch with
+    /workflows. These cost a lot of tokens: use for big jobs only.
+
+LOOPING (same session)
+  - /loop 15m "run npm run build and fix any error"      fixed interval
+  - /loop "keep polishing the hero until design-critic scores it 8+"
+                                                         self-paced
+  - Monitor tool: wait for a condition (dev server up, file appears).
+  - Stop a loop: say "stop the loop".
+
+SELF-RUNNING (no terminal needed)
+  - /schedule "every weekday 9:00: run lint + build on main, open an issue
+    if it fails" -> cloud agent on cron.
+  - /ship and /steward keep watching a PR for up to 7 days.
+  - Hooks (/update-config): "after every edit run npm run lint" - the
+    harness runs it, not Claude, so it always happens.
+
+RECOMMENDED "AUTOPILOT" STACK FOR THIS SITE
+  1. Hook: lint + typecheck after edits (update-config).
+  2. Per section: combination A or B.
+  3. After each milestone: 4 project agents in parallel.
+  4. /code-review high -> /ship.
+  5. /schedule a weekly ponytail-audit + seo-audit on main.
+
+
+==========================================================================
+8. CLEAN-UP SUGGESTIONS
+==========================================================================
+  - design-taste-frontend-v1 duplicates design-taste-frontend: remove unless
+    an old project needs it.
+  - roll-dice is a toy; harmless but adds noise to skill matching.
+  - Too many overlapping design skills (10) make auto-matching unpredictable.
+    Say the one you want by name, e.g. "use minimalist-ui".
+  - Fix or remove scrollhaus; sign in to the connectors you actually use
+    (notion, linear, slack) and disable the rest in /mcp.
+  - Never commit licensed fonts (GHIGA, Grift) - see project CLAUDE.md.

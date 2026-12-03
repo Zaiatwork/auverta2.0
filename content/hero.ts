@@ -7,5 +7,8 @@ export const HERO = {
     { label: 'FAQ', href: '/faq/' },
   ],
   title: ['WE BUILD', 'BRANDS AND', 'GROWTH'],
-  cta: { label: 'Let’s Connect', href: '/contact/' },
+  // DRAFT: awaiting approval (audiences taken from the existing /start/ segments)
+  sub: 'Brand, website, AI content and marketing for startups, small businesses and growing brands.',
+  primary: { label: 'Start a project', href: '#contact' }, // DRAFT label; opens the home contact panel
+  cta: { label: 'Let’s Connect', href: '#contact' }, // opens the home contact panel
 }

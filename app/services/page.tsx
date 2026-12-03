@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import NammaCTASection from '@/components/namma/NammaCTASection'
+import ContactCta from '@/components/contact/ContactCta'
 import { SERVICES, TECH_STACK } from '@/lib/content'
 
 export const metadata: Metadata = {
@@ -102,7 +102,7 @@ export default function ServicesPage() {
       </section>
 
       {/* 4. CTA CLOSER */}
-      <NammaCTASection />
+      <ContactCta />
     </div>
   )
 }
