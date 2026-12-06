@@ -1,4 +1,4 @@
-﻿name: Preview
+name: Preview
 on:
   push:
     branches: [main]

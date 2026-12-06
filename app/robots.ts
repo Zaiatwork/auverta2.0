@@ -1,4 +1,4 @@
-﻿import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
 import { SITE } from '@/content/site'
 
 export const dynamic = 'force-static'

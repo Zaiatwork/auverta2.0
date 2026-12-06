@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { ConnectButton } from '@/src/components/ui/ConnectButton'
 
 /** Placeholder service page, flagged so it cannot be mistaken for final content. */
 export default function ServicePlaceholder({ title }: { title: string }) {
@@ -8,9 +8,7 @@ export default function ServicePlaceholder({ title }: { title: string }) {
       <p className="max-w-xl rounded-2xl border border-dashed border-white/40 p-5 text-sm text-white/70">
         PLACEHOLDER: the {title} page is not written yet. Copy and visuals arrive in a later step.
       </p>
-      <Link href="/contact/" className="w-fit rounded-full bg-pink px-6 py-3 font-medium text-fog">
-        Let’s Connect
-      </Link>
+      <ConnectButton href="/contact/" className="w-fit" />
     </main>
   )
 }

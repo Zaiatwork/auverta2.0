@@ -10,6 +10,6 @@ export const CONTACT = {
     phone: 'XX XX XX XX XX',
     message: 'Tell us about your project',
   },
-  interests: ['Web design & development', 'AI content', 'Digital marketing', 'Graphic design & video', 'Full package'],
+  interests: ['Web design & development', 'Branding & identity', 'AI content', 'Digital marketing', 'SEO / AEO / GEO', 'Full package'],
 }
 

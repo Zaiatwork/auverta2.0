@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SERVICES } from '@/content/services'
+import { getOffer } from '@/content/offers'
 import { pageMeta } from '@/lib/seo'
 import ServicePlaceholder from '@/components/ui/ServicePlaceholder'
+import { PageShell } from '@/src/components/lp/PageShell'
+import { PowerPage } from '@/src/components/superpowers/PowerPage'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -14,11 +17,18 @@ const find = (slug: string) => SERVICES.find((s) => s.slug === slug)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = find((await params).slug)
   if (!s) return {}
-  return pageMeta({ title: s.title, description: `${s.title} from Auverta Studio.`, path: `/services/${s.slug}` })
+  return pageMeta({ title: s.title, description: getOffer(s.slug)?.intro ?? `${s.title} from Auverta Studio.`, path: `/services/${s.slug}` })
 }
 
 export default async function ServicePage({ params }: Props) {
   const s = find((await params).slug)
   if (!s) notFound()
-  return <ServicePlaceholder title={s.title} />
+  const o = getOffer(s.slug)
+  // Services without written content yet keep the flagged stub
+  if (!o) return <ServicePlaceholder title={s.title} />
+  return (
+    <PageShell>
+      <PowerPage offer={o} />
+    </PageShell>
+  )
 }

@@ -1,4 +1,4 @@
-﻿# Placeholders
+# Placeholders
 
 Every unknown fact on the site shows a visible PLACEHOLDER flag (dashed outline) and is listed here. Nothing is invented: no clients, stats, testimonials or prices.
 
@@ -13,3 +13,5 @@ Every unknown fact on the site shows a visible PLACEHOLDER flag (dashed outline)
 | Home, client voices (`components/home/Voices.tsx`) | 3 quotes with names and roles | Real testimonials with permission |
 | Home, closing screen (`content/site.ts`) | Public email address `hello@auverta.studio` | Confirmed email |
 | `/work/[slug]`, `/services/*`, `/start/*`, `/pricing`, `/method`, `/studio`, `/journal`, `/faq`, `/contact`, `/privacy`, `/terms` | Whole pages are flagged stubs until M3-M6 | Content as each milestone lands |
+| `/lp/*`, `/services/<service>`, `/services/<service>/<case>` (`content/offers.ts`) | 15 case studies: client names, year, industry, challenge, approach steps, 3 results each; every price (`From $—`); service FAQ answers are general, no timelines or numbers | Real case studies with permission, prices, approved copy |
+| `/services/<service>` super power pages | Happy client block: photo, quote, name, role, company | A real testimonial with permission |

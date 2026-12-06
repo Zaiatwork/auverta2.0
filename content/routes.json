@@ -3,11 +3,11 @@
   "routes": [
     "/",
     "/work",
-    "/work/nano-banana",
-    "/work/meet-auva",
-    "/work/zero-juggling",
-    "/work/execution",
-    "/work/founders",
+    "/work/matera-art",
+    "/work/chance-parfums",
+    "/work/silvr-capital",
+    "/work/intramuros-design",
+    "/work/hyperion-labs",
     "/services",
     "/services/web-design-development",
     "/services/branding-identity",
@@ -24,7 +24,34 @@
     "/faq",
     "/contact",
     "/privacy",
-    "/terms"
+    "/terms",
+    "/lp/web-design-development",
+    "/services/web-design-development/web-case-01",
+    "/services/web-design-development/web-case-02",
+    "/services/web-design-development/web-case-03",
+    "/lp/branding-identity",
+    "/services/branding-identity/brand-case-01",
+    "/services/branding-identity/brand-case-02",
+    "/services/branding-identity/brand-case-03",
+    "/lp/ai-content",
+    "/services/ai-content/ai-case-01",
+    "/services/ai-content/ai-case-02",
+    "/services/ai-content/ai-case-03",
+    "/lp/digital-marketing",
+    "/services/digital-marketing/marketing-case-01",
+    "/services/digital-marketing/marketing-case-02",
+    "/services/digital-marketing/marketing-case-03",
+    "/lp/seo",
+    "/services/seo",
+    "/services/seo/seo-case-01",
+    "/services/seo/seo-case-02",
+    "/services/seo/seo-case-03"
   ],
-  "lighthouse": ["/", "/work", "/services", "/pricing", "/contact"]
+  "lighthouse": [
+    "/",
+    "/work",
+    "/services",
+    "/pricing",
+    "/contact"
+  ]
 }

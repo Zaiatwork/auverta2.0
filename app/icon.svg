@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="Layer_1" data-name="Layer 1" viewBox="0 0 512 512">
   <defs>
-    <style>      .cls-1 {        fill: #fff;      }      .cls-2 {        fill: none;      }      .cls-3 {        fill: #5b21fa;      }      .cls-4 {        clip-path: ;      }      .cls-5 {        fill: #09090f;      }    </style>
+    <style>      .cls-1 {        fill: #baff00;      }      .cls-2 {        fill: none;      }      .cls-3 {        fill: #5b21fa;      }      .cls-4 {        clip-path: ;      }      .cls-5 {        fill: #09090f;      }    </style>
     <clipPath id="clippath">
       <path class="cls-2" d="M802,7h390v181.07c0,23.69-19.24,42.93-42.93,42.93h-347.07V7h0Z"></path>
     </clipPath>

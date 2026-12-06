@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import FadeIn from '@/components/ui/FadeIn'
 import Magnet from '@/components/ui/Magnet'
+import { ConnectButton } from '@/src/components/ui/ConnectButton'
 import Logo from './Logo'
 import { HERO } from '@/content/hero'
 
@@ -13,12 +14,9 @@ export default function SiteHeader() {
 
       <FadeIn delay={120} className="justify-self-end lg:order-3">
         <Magnet>
-          <Link
-            href={HERO.cta.href}
-            className="flex h-[41px] w-[132px] items-center justify-center rounded-full bg-pink text-[14px] font-semibold text-fog"
-          >
+          <ConnectButton href={HERO.cta.href} size="sm" showArrow={false}>
             {HERO.cta.label}
-          </Link>
+          </ConnectButton>
         </Magnet>
       </FadeIn>
 

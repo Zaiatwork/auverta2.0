@@ -1,23 +1,33 @@
-import Hero from '@/components/hero/Hero'
-import ServicesTunnel from '@/components/ServicesTunnel'
-import EdgeScene from '@/components/EdgeScene'
-import SuperPowers from '@/components/superpowers/SuperPowers'
-import ContactCta from '@/components/contact/ContactCta'
-import FaqSection from '@/components/faq/FaqSection'
-import SiteFooter from '@/components/footer/SiteFooter'
+'use client'
+
+import Preloader from '@/src/components/sections/Preloader'
+import Header from '@/src/components/sections/Header'
+import HeroSection from '@/src/components/sections/HeroSection'
+import AboutSection from '@/src/components/sections/AboutSection'
+import PowersJourney from '@/src/components/powers/PowersJourney'
+import PortfolioSection from '@/src/components/sections/PortfolioSection'
+import FlowTunnelSection from '@/src/components/sections/FlowTunnelSection'
+import FaqSection from '@/src/components/sections/FaqSection'
+import CtaSection from '@/src/components/sections/CtaSection'
+import FooterSection from '@/src/components/sections/FooterSection'
+import CallAuvaTour from '@/src/components/ui/CallAuvaTour'
 
 export default function HomePage() {
   return (
     <>
+      <Preloader />
+      <Header />
       <main id="main">
-        <Hero />
-        <SuperPowers />
-        <EdgeScene />
-        <ServicesTunnel />
-        <ContactCta />
+        <HeroSection />
+        <AboutSection />
+        <PowersJourney />
+        <PortfolioSection />
+        <FlowTunnelSection />
         <FaqSection />
+        <CtaSection />
       </main>
-      <SiteFooter />
+      <FooterSection />
+      <CallAuvaTour />
     </>
   )
 }

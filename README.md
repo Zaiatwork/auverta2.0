@@ -1,4 +1,4 @@
-﻿# Auverta Studio
+# Auverta Studio
 
 Next.js (App Router) + Tailwind v4 + Framer Motion + React Three Fiber + Supabase.
 
