@@ -8,7 +8,6 @@
     "/work/silvr-capital",
     "/work/intramuros-design",
     "/work/hyperion-labs",
-    "/services",
     "/services/web-design-development",
     "/services/branding-identity",
     "/services/ai-content",
@@ -50,7 +49,6 @@
   "lighthouse": [
     "/",
     "/work",
-    "/services",
     "/pricing",
     "/contact"
   ]

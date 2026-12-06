@@ -82,7 +82,7 @@ export default function AboutPage() {
               <div key={person.name} className="group flex flex-col">
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-ghost-white/10 bg-deep-layer">
                   <Image
-                    src={person.image}
+                    src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${person.image}`}
                     alt={person.name}
                     fill
                     sizes="(max-width: 768px) 100vw, 25vw"
