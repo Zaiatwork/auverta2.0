@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Camera, Mesh, Plane, Program, Renderer, RenderTarget, Texture, Transform, Triangle } from 'ogl'
-import { ensureGsap, gsap } from '@/src/lib/motion'
 
 export interface WorkGalleryItem {
   id: string
@@ -237,13 +236,11 @@ export default function CurvedWorkGallery({
   onSelectItem,
 }: CurvedWorkGalleryProps) {
   const stageRef = useRef<HTMLDivElement>(null)
-  const titleWrapRef = useRef<HTMLHeadingElement>(null)
   const labelElsRef = useRef<Array<HTMLDivElement | null>>([])
   const viewModeRef = useRef(viewMode)
   const itemsRef = useRef(items)
   const callbacksRef = useRef({ onActiveChange, onSelectItem })
 
-  const [activeIdx, setActiveIdx] = useState(0)
   const [webglFallback, setWebglFallback] = useState(false)
 
   useEffect(() => {
@@ -255,42 +252,10 @@ export default function CurvedWorkGallery({
     callbacksRef.current = { onActiveChange, onSelectItem }
   }, [items, onActiveChange, onSelectItem])
 
-  const activeItem = items[activeIdx] ?? items[0]
-  const activeTitle = activeItem?.title ?? ''
-
-  // Animate active project title with Auverta's exact site-wide masked word reveal
-  useEffect(() => {
-    const el = titleWrapRef.current
-    if (!el || reduceMotion) return
-
-    ensureGsap()
-    const words = el.querySelectorAll<HTMLElement>('[data-active-word]')
-    if (!words.length) return
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        words,
-        { yPercent: 110 },
-        {
-          yPercent: 0,
-          duration: 0.7,
-          stagger: 0.06,
-          ease: 'power3.out',
-        },
-      )
-    }, el)
-
-    return () => ctx.revert()
-  }, [activeTitle, reduceMotion])
-
   // Render 3 copies seamlessly so track never shows an empty gap
   const deckItems = items.length ? [...items, ...items, ...items] : []
 
   useEffect(() => {
-    queueMicrotask(() => {
-      setActiveIdx(0)
-    })
-
     const container = stageRef.current
     if (!container || !items.length) return
 
@@ -571,7 +536,6 @@ export default function CurvedWorkGallery({
 
       if (bestItemIdx !== currentCenter) {
         currentCenter = bestItemIdx
-        setActiveIdx(bestItemIdx)
         const activeObj = itemsRef.current[bestItemIdx]
         if (activeObj) {
           callbacksRef.current.onActiveChange?.(bestItemIdx, activeObj)
@@ -740,8 +704,6 @@ export default function CurvedWorkGallery({
     }
   }, [items, reduceMotion])
 
-  const progress = items.length > 1 ? activeIdx / (items.length - 1) : 0
-
   if (webglFallback) {
     return (
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -763,9 +725,7 @@ export default function CurvedWorkGallery({
             <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.15em] text-night/60">
               {item.index} / {item.discipline}
             </p>
-            <p className="mt-1 font-display text-xl font-extrabold text-night group-hover:text-violet">
-              {item.title}
-            </p>
+
           </button>
         ))}
       </div>
@@ -777,7 +737,7 @@ export default function CurvedWorkGallery({
       <div
         ref={stageRef}
         tabIndex={0}
-        aria-label="Client work WebGL gallery. Drag or use arrow keys, Enter to open"
+        aria-label="Portfolio gallery. Drag or use arrow keys"
         className="relative h-[460px] w-full touch-pan-y overflow-hidden rounded-[26px] border border-night/10 bg-paper focus-visible:outline-2 focus-visible:outline-violet sm:h-[540px]"
       >
         {/* Tilted JetBrains Mono card index labels anchored to curved card top edges */}
@@ -794,46 +754,6 @@ export default function CurvedWorkGallery({
             {item.index} / {item.discipline}
           </div>
         ))}
-      </div>
-
-      {/* Site-matched WordReveal masked slide headline + sliding 1px tick rule */}
-      <div
-        className={`mt-5 flex flex-col gap-3 transition-opacity duration-300 sm:flex-row sm:items-end sm:justify-between ${
-          viewMode === 'grid' ? 'pointer-events-none opacity-0' : 'opacity-100'
-        }`}
-      >
-        <h3
-          ref={titleWrapRef}
-          aria-label={activeTitle}
-          className="auverta-headline min-h-[1.05em] text-[clamp(28px,3.8vw,54px)] text-night"
-        >
-          {activeTitle.split(' ').map((word, wi, arr) => (
-            <span
-              key={`${activeTitle}-${wi}`}
-              className="relative inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]"
-            >
-              <span data-active-word className="inline-block will-change-transform">
-                {word}
-              </span>
-              {wi < arr.length - 1 ? ' ' : null}
-            </span>
-          ))}
-        </h3>
-
-        <div className="flex items-center gap-4 sm:w-[240px]">
-          <div className="relative h-px flex-1 bg-night/20">
-            {/* Full-width track slides by transform so the tick never animates layout */}
-            <div
-              className="absolute inset-x-0 top-1/2 transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-              style={{ transform: `translateX(${progress * 100}%)` }}
-            >
-              <span className="absolute left-0 h-[7px] w-[2px] -translate-y-1/2 bg-violet" />
-            </div>
-          </div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-night/60 tabular-nums">
-            {String(activeIdx + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-          </span>
-        </div>
       </div>
     </div>
   )
