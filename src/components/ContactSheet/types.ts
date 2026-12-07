@@ -42,7 +42,8 @@ export interface ContactSheetProps {
 }
 
 export interface ContactSheetHandle {
-  boost: (amount: number) => void
+  /** hold: seconds the speed stays up before gliding back (default 0.09) */
+  boost: (amount: number, hold?: number) => void
   open: (index?: number) => void
   close: () => void
 }

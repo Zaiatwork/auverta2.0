@@ -299,12 +299,12 @@ const ContactSheet = forwardRef<ContactSheetHandle, ContactSheetProps>(function 
   useImperativeHandle(
     ref,
     () => ({
-      boost: (amount: number) => {
+      boost: (amount: number, hold = 0.09) => {
         const st = stateRef.current
         if (!st || !Number.isFinite(amount)) return
         if (cfgRef.current.reducedMotion || cfgRef.current.paused) return
         st.targetSpeedMultiplier = 1 + amount
-        st.boostHoldTimer = 0.09
+        st.boostHoldTimer = hold
       },
       open: (index?: number) => {
         const st = stateRef.current

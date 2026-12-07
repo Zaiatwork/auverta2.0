@@ -21,14 +21,16 @@ import DebugOverlay, {
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 
-export const velocityGain = 10
-export const maxSpeedMultiplier = 6
+export const velocityGain = 18
+export const maxSpeedMultiplier = 14
+/** seconds the fly-out keeps its scroll speed before gliding back */
+export const boostHold = 0.28
 
 export const JOURNEY = {
   intro: 0.2,
-  stream: 0.6,
-  crossover: 0.8,
-  crossoverMobile: 0.7,
+  stream: 1.4, // screens of fly-out rush before the service cards (was 0.6)
+  crossover: 1.0,
+  crossoverMobile: 0.9,
   portalScrollLength: 0.9, // screens of scroll per service card (was 2.75: the section alone ran ~15 screens)
   outro: 0.55,
   sheetBoostScale: 0.78,
@@ -831,7 +833,7 @@ export default function PowersJourney() {
                 const crossP = easePower2InOut((crossT - crossStart) / crossover)
                 mult *= 1 + 0.55 * crossP
               }
-              sheetRef.current?.boost(dir * mult - 1)
+              sheetRef.current?.boost(dir * mult - 1, boostHold)
             }
           }
         },
@@ -1035,29 +1037,30 @@ export default function PowersJourney() {
           <ContactSheet
             ref={sheetRef}
             items={CONTACT_ITEMS}
-            count={isCompact ? 12 : 22}
-            speed={0.11}
-            rush={0.42}
+            // Opening = lab concept A fly-out on the light paper background (owner asked for white, 2026-12-07).
+            count={isCompact ? 12 : 18}
+            speed={0.1}
+            rush={0.4}
             spiral={0}
-            blankArea={0.24}
-            size={0.14}
-            sizeVariance={0.22}
+            blankArea={0.22}
+            size={0.16}
+            sizeVariance={0.3}
             aspect={0.8}
             radius={10}
-            border={0.014}
+            border={0}
             borderColor="#FFFFFF"
-            rim={0.12}
+            rim={0.2}
             roll={0}
-            develop={0.9}
-            shadow={0.58}
-            edgeFade={0.4}
+            develop={0.85}
+            shadow={0.5}
+            edgeFade={0.35}
             hoverSlow={0.65}
             catchOnHover={false}
-            captions={true}
+            captions={false}
             dpr={isCompact ? 1.5 : 2}
             wheel={false}
             draggable={false}
-            backgroundColor="transparent"
+            backgroundColor="#faf9fc"
             paused={sheetPaused}
             ariaLabel="Auverta work and ideas streaming out of the centre."
           />
@@ -1070,13 +1073,13 @@ export default function PowersJourney() {
         >
           <div
             data-tour-target="powers-intro-title"
-            className="flex max-w-[480px] flex-col items-center rounded-full bg-[radial-gradient(ellipse_at_center,rgba(250,249,252,0.92)_0%,rgba(250,249,252,0.55)_58%,transparent_80%)] px-6 py-7 text-center"
+            className="flex max-w-[480px] flex-col items-center rounded-full bg-[radial-gradient(ellipse_at_center,rgba(250,249,252,0.92)_0%,rgba(250,249,252,0.6)_58%,transparent_80%)] px-6 py-7 text-center"
           >
             <h2 className="auverta-headline text-center text-[clamp(30px,4.2vw,58px)] text-night">
               <span className="block">Different skills.</span>
               <span className="block text-violet">One big picture.</span>
             </h2>
-            <p className="mt-3.5 max-w-[38ch] text-sm leading-relaxed text-night/75 md:text-base">
+            <p className="mt-3.5 max-w-[38ch] text-sm leading-relaxed text-night/70 md:text-base">
               Everything your next chapter needs. Nothing it doesn&apos;t.
             </p>
           </div>
@@ -1112,10 +1115,10 @@ export default function PowersJourney() {
         <div
           ref={scrollCueRef}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-night/45 select-none md:bottom-6"
+          className="pointer-events-none absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-night/55 select-none md:bottom-6"
         >
           <span className="font-mono text-[10px] uppercase tracking-[0.26em]">Scroll</span>
-          <span className="block h-5 w-px bg-night/25" />
+          <span className="block h-5 w-px bg-night/30" />
         </div>
 
         {/* Layer 4 (top): Portal pager dots synchronized with crossover completion */}

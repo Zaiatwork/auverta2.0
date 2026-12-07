@@ -481,7 +481,10 @@ export function stepAndDraw(
         state.targetSpeedMultiplier = 1
       }
     }
-    const multLerp = 1 - Math.pow(0.9, dt * 60)
+    // Fast attack, slow release: speed jumps up with a scroll flick, then glides down
+    const slowingDown =
+      Math.abs(state.targetSpeedMultiplier) < Math.abs(state.speedMultiplier)
+    const multLerp = 1 - Math.pow(slowingDown ? 0.965 : 0.86, dt * 60)
     state.speedMultiplier += (state.targetSpeedMultiplier - state.speedMultiplier) * multLerp
     if (Math.abs(state.speedMultiplier - state.targetSpeedMultiplier) < 0.001) {
       state.speedMultiplier = state.targetSpeedMultiplier
