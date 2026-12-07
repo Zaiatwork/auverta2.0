@@ -1,20 +1,29 @@
 # Auverta Studio
 
-Next.js (App Router) + Tailwind v4 + Framer Motion + React Three Fiber + Supabase.
+Marketing site for Auverta Studio. Next.js (App Router), TypeScript, Tailwind v4, GSAP + ScrollTrigger with Lenis smooth scroll. See `CLAUDE.md` for project rules and `DESIGN-SYSTEM.md` for the visual system.
 
 ## Run
 ```bash
 npm install
-cp .env.example .env.local   # fill in the Supabase values (optional for local UI work)
-npm run dev
+npm run dev        # http://localhost:3000
 ```
-Without Supabase env the site runs on seed projects, and `/api/contact` and `/api/newsletter` answer 503.
+No environment variables are needed to run the site. `.env.example` lists mail and Turnstile keys for a future contact backend; today the contact form opens the visitor's email app.
 
-## Database
-`supabase/migrations/001_init.sql` creates `inquiries`, `projects` and `subscribers` with RLS (anon can only read `projects`). Review and run it in the Supabase SQL editor. Leads are written server-side with `SUPABASE_SERVICE_ROLE_KEY`, which must never be exposed to the browser.
+## Checks
+```bash
+npm run typecheck
+npm run lint
+PAGES=1 npm run build   # static export to out/, served under /auverta2.0
+npm run links           # internal links on the export
+npm run shots           # screenshots at 390 / 768 / 1440 (needs a running server)
+npm run verify          # all of the above plus e2e, axe and Lighthouse
+```
 
-## Notes
-- Needs a Node host (API routes). It does not deploy as a static export or to PHP-only shared hosting.
-- Rate limiting is in-memory per instance (`lib/rate-limit.ts`); use a shared store if you scale out.
-- CSP lives in `next.config.ts`.
-- Brand fonts (GHIGA, Grift) are not redistributed; place them in `app/fonts`.
+## Deploy
+A push to `main` builds the GitHub Pages preview (`.github/workflows/pages.yml`). The site is not on Hostinger yet.
+
+## Content
+Copy and links live in `content/`. Anything not yet supplied by the owner is listed in `content/PLACEHOLDERS.md` and shown on the page with a visible placeholder flag.
+
+## Fonts
+Bricolage Grotesque, Inter, JetBrains Mono and Anton load through `next/font/google`. Licensed brand fonts (GHIGA, Grift) are not used and must never be committed.

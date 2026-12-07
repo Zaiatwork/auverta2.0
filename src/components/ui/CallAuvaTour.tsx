@@ -689,7 +689,7 @@ export default function CallAuvaTour() {
           onClick={startTour}
           aria-expanded={isTourActive}
           aria-label={isTourActive ? 'Dismiss Auva' : 'Call Auva to explain this section'}
-          className="group inline-flex h-[44px] items-center justify-center gap-2.5 rounded-full bg-night px-4 text-white shadow-[0_12px_32px_rgba(19,13,42,0.22)] transition-colors duration-200 hover:bg-lime hover:text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          className="group inline-flex h-[44px] items-center justify-center gap-2.5 rounded-full border border-white/20 bg-night px-4 text-white shadow-[0_12px_32px_rgba(19,13,42,0.22)] transition-colors duration-200 hover:bg-lime hover:text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
         >
           <span
             aria-hidden="true"

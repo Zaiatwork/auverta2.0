@@ -4,43 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { WordReveal } from '@/src/components/ui/WordReveal'
 import { useWordReveal } from '@/src/hooks/useWordReveal'
 import { ensureGsap, gsap, prefersReducedMotion } from '@/src/lib/motion'
-
-interface FaqItem {
-  q: string
-  a: string
-  draft?: boolean
-}
-
-const FAQ_ITEMS: FaqItem[] = [
-  {
-    q: 'What does Auverta do?',
-    a: 'We bring brand strategy, visual identity, websites and creative marketing together. One connected team, from the first big question to the final little detail.',
-  },
-  {
-    // DRAFT
-    q: 'Who do you work with?',
-    a: 'Ambitious startups, growing small businesses and established brands ready for a sharper point of view — founders and teams who care about craft and momentum.',
-    draft: true,
-  },
-  {
-    // DRAFT
-    q: 'How long does a project take?',
-    a: 'Most brand and website engagements run four to eight weeks from kick-off to launch, with focused sprints when you need to move even faster.',
-    draft: true,
-  },
-  {
-    // DRAFT
-    q: 'Can we start with just one thing?',
-    a: 'Yes. Start with brand, web, or growth alone — everything we build is modular so it connects cleanly whenever you are ready for the next piece.',
-    draft: true,
-  },
-  {
-    // DRAFT
-    q: 'How do we get started?',
-    a: 'Drop us a note with what you are building and where you want to take it. We reply within two business days with clear next steps — no drawn-out pitch theatre.',
-    draft: true,
-  },
-]
+import { Placeholder } from '@/src/components/lp/Placeholder'
+import { HOME_FAQ as FAQ_ITEMS } from '@/content/faq'
 
 export default function FaqSection() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -136,12 +101,14 @@ export default function FaqSection() {
                   }}
                 >
                   <div className="overflow-hidden">
-                    <p
-                      data-faq-inner
-                      className="pb-6 pr-8 text-base leading-[1.6] text-night/75"
-                    >
-                      {item.a}
-                    </p>
+                    <div data-faq-inner className="pb-6 pr-8">
+                      <p className="text-base leading-[1.6] text-night/75">{item.a}</p>
+                      {item.draft && (
+                        <div className="mt-3">
+                          <Placeholder>Draft answer</Placeholder>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

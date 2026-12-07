@@ -14,7 +14,7 @@ Next.js App Router, TypeScript strict, Tailwind v4, next/font/google. GSAP + Scr
 
 ## Tokens
 Only in `app/globals.css` `@theme`. Components use utilities (`bg-violet`, `text-night`), never raw hex.
-Palette (Figma): violet #5a1cff, night #130d2a, logo-ink #1a0a4a, pink #ff3fa4, fog #efefef, lime #c8ff00, white base.
+Palette (as shipped in `@theme`; Figma frame 3:2 has no colour variables): violet #5a1cff, night #130d2a (logo-ink uses the same), pink #ff3fa4, lime #baff00, blush #facce5, lilac #eeebf6 / #e9e3f5, fog #efefef, paper #faf9fc base. Short aliases (`--lime` etc.) in `:root` point at these; never repeat a hex.
 Fonts (`app/layout.tsx`): Bricolage Grotesque display, Inter UI, JetBrains Mono labels, Anton footer wordmark only.
 Licensed fonts (GHIGA, Grift) are not used and must never be committed to this public repo.
 

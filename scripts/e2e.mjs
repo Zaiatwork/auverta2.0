@@ -8,8 +8,8 @@ const base = process.argv[2] ?? 'http://localhost:3000'
 const { routes } = JSON.parse(readFileSync(new URL('../content/routes.json', import.meta.url), 'utf8'))
 const browser = await chromium.launch()
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
-// Skip the once-per-session preloader so axe and console checks see the real page.
-await context.addCookies([{ name: 'auverta-seen', value: '1', url: base }])
+// Skip the once-per-session preloader so axe and console checks see the real page (key from Preloader.tsx).
+await context.addInitScript(() => sessionStorage.setItem('auverta-preloader-seen-v3', '1'))
 const page = await context.newPage()
 
 const problems = []

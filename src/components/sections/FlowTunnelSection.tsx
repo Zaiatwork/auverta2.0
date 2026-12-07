@@ -63,11 +63,13 @@ function HelixCard({
   i,
   active,
   geo,
+  nextHref,
 }: {
   item: FlowItem
   i: number
   active: MotionValue<number>
   geo: Geo
+  nextHref: string
 }) {
   const dim = useTransform(active, (a) => {
     const d = Math.abs(i - a)
@@ -91,12 +93,11 @@ function HelixCard({
       }}
     >
       <motion.a
-        href="#faq"
+        href={nextHref}
         onClick={(e) => {
           e.preventDefault()
-          scrollToTarget('#faq', 1.2, -24)
+          scrollToTarget(nextHref, 1.2, -24)
         }}
-        aria-label={`${item.step} ${item.title}`}
         style={{ pointerEvents, scale }}
         className="group pointer-events-auto block w-[68vw] max-w-[360px] rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet md:w-[34vw] md:max-w-[540px]"
       >
@@ -105,7 +106,7 @@ function HelixCard({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`${BASE}${item.img}`}
-              alt={item.title}
+              alt=""
               loading="lazy"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -142,7 +143,8 @@ function HelixCard({
   )
 }
 
-export default function FlowTunnelSection() {
+// nextHref: the section after Flow on this page (cards scroll there)
+export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: string }) {
   const ref = useRef<HTMLElement>(null)
   const [reduce, setReduce] = useState(false)
   const [compact, setCompact] = useState(false)
@@ -224,7 +226,7 @@ export default function FlowTunnelSection() {
       id="flow"
       ref={ref}
       className="relative border-t border-night/8 bg-paper text-night"
-      style={{ height: `${(ITEMS.length + 0.1) * 76}vh`, overflowX: 'clip' }}
+      style={{ height: `${(ITEMS.length + 0.1) * 60}vh`, overflowX: 'clip' }}
     >
       <div
         data-tour-target="flow-stage"
@@ -253,7 +255,7 @@ export default function FlowTunnelSection() {
             style={{ transform: scene, transformStyle: 'preserve-3d' }}
           >
             {ITEMS.map((item, i) => (
-              <HelixCard key={item.title} item={item} i={i} active={active} geo={geo} />
+              <HelixCard key={item.title} item={item} i={i} active={active} geo={geo} nextHref={nextHref} />
             ))}
           </motion.div>
         </motion.div>

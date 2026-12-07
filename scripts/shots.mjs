@@ -10,7 +10,7 @@ mkdirSync('.shots', { recursive: true })
 const browser = await chromium.launch()
 for (const [w, h] of widths) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } })
-  await ctx.addCookies([{ name: 'auverta-seen', value: '1', url: base }]) // skip the first-visit preloader
+  await ctx.addInitScript(() => sessionStorage.setItem('auverta-preloader-seen-v3', '1')) // skip the preloader (key from Preloader.tsx)
   const page = await ctx.newPage()
   for (const route of routes) {
     await page.goto(base + route, { waitUntil: 'networkidle' })

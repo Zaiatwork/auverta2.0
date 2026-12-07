@@ -1,5 +1,36 @@
 import type { Faq } from '@/types/content'
 
+// Home page FAQ (src/components/sections/FaqSection.tsx). draft: shown with a visible placeholder flag
+// until the owner approves the answer. No timelines or response times until they are confirmed.
+export const HOME_FAQ: (Faq & { draft?: boolean })[] = [
+  {
+    q: 'What does Auverta do?',
+    a: 'We bring brand strategy, visual identity, websites and creative marketing together. One connected team, from the first big question to the final little detail.',
+  },
+  {
+    q: 'Who do you work with?',
+    a: 'Ambitious startups, growing small businesses and established brands ready for a sharper point of view: founders and teams who care about craft and momentum.',
+    draft: true,
+  },
+  {
+    q: 'How long does a project take?',
+    a: 'It depends on the scope. We agree a timeline with you before work starts.',
+    draft: true,
+  },
+  {
+    q: 'Can we start with just one thing?',
+    a: 'Yes. Start with brand, web, or growth alone. Everything we build is modular, so it connects cleanly whenever you are ready for the next piece.',
+    draft: true,
+  },
+  {
+    q: 'How do we get started?',
+    a: 'Drop us a note with what you are building and where you want to take it. We reply with clear next steps, no drawn-out pitch theatre.',
+    draft: true,
+  },
+]
+
+// Legacy list used by the old components/ tree only.
+
 export const FAQS: Faq[] = [
   { q: 'What core services does Auverta offer?',
     a: 'Full-service digital solutions: custom web development and UI/UX design, AI content generation (photorealistic visuals and video), graphic design, video editing, social media management, and data-driven digital marketing.' },

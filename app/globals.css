@@ -1,36 +1,22 @@
 @import 'tailwindcss';
 
+/* Short aliases used by CSS and inline styles (var(--lime) etc.). Hex values live only in @theme below. */
 :root {
-  --violet: #5a1cff;
-  --night: #130d2a;
-  --pink: #ff3fa4;
-  --lime: #baff00;
-  --blush: #facce5;
-  --lilac: #eeebf6;
-  --lilac-2: #e9e3f5;
-  --paper: #faf9fc;
-
-  /* Compatibility tokens for secondary routes */
-  --color-abyss: #09090f;
-  --color-deep-layer: #1c1a2e;
-  --color-electric-violet: #5a1cff;
-  --color-toxic-lime: #baff00;
-  --color-hot-magenta: #ff3fa4;
-  --color-ghost-white: #f5f0ff;
-  --color-paper: #faf9fc;
-  --color-violet: #5a1cff;
-  --color-night: #130d2a;
-  --color-pink: #ff3fa4;
-  --color-lime: #baff00;
-  --color-fog: #efefef;
-  --color-plum: #30196c;
-  --color-logo-ink: #130d2a;
+  --violet: var(--color-violet);
+  --night: var(--color-night);
+  --pink: var(--color-pink);
+  --lime: var(--color-lime);
+  --blush: var(--color-blush);
+  --lilac: var(--color-lilac);
+  --lilac-2: var(--color-lilac-2);
+  --paper: var(--color-paper);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@theme {
+/* static: emit every token as a CSS variable, so the aliases above resolve even when no utility uses a colour */
+@theme static {
   --color-violet: #5a1cff;
   --color-night: #130d2a;
   --color-pink: #ff3fa4;

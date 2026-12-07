@@ -26,11 +26,11 @@ export const maxSpeedMultiplier = 6
 
 export const JOURNEY = {
   intro: 0.2,
-  stream: 0.85,
-  crossover: 1.05,
-  crossoverMobile: 0.9,
-  portalScrollLength: 2.75,
-  outro: 0.78,
+  stream: 0.6,
+  crossover: 0.8,
+  crossoverMobile: 0.7,
+  portalScrollLength: 0.9, // screens of scroll per service card (was 2.75: the section alone ran ~15 screens)
+  outro: 0.55,
   sheetBoostScale: 0.78,
   sheetBoostCrossover: 4.6,
   sheetEndScale: 3.0,
@@ -363,7 +363,7 @@ export default function PowersJourney() {
                 {/* Only the front (active) frame takes pointer events, so this opens the card's own Super Power page */}
                 <Link
                   href={sp.href}
-                  className="group/cta inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-night px-5 font-mono text-[11px] uppercase tracking-[0.16em] text-white opacity-0 transition-[opacity,background-color] duration-300 hover:bg-violet group-data-[portal-active=true]:opacity-100"
+                  className="group/cta inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full max-md:rounded-[11px] bg-night px-5 font-mono text-[11px] uppercase tracking-[0.16em] text-white opacity-0 transition-[opacity,background-color] duration-300 hover:bg-violet group-data-[portal-active=true]:opacity-100"
                 >
                   {sp.cta} <span aria-hidden className="transition-transform group-hover/cta:translate-x-1">&rarr;</span>
                 </Link>

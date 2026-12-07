@@ -60,7 +60,7 @@ export function PowerPage({ offer: o }: { offer: Offer }) {
         </div>
       </RevealSection>
 
-      <FlowTunnelSection />
+      <FlowTunnelSection nextHref="#cta" />
       <CtaSection />
     </>
   )

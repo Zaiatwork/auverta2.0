@@ -4,7 +4,7 @@ export const alt = 'Auverta Studio. One Studio. Zero Juggling.'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-// ImageResponse cannot read CSS variables, so the brand tokens (styles/tokens.css) are repeated here as literals.
+// ImageResponse cannot read CSS variables, so the brand tokens (app/globals.css @theme) are repeated here as literals.
 export default function OpengraphImage() {
   return new ImageResponse(
     (
