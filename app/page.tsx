@@ -11,14 +11,12 @@ import FaqSection from '@/src/components/sections/FaqSection'
 import CtaSection from '@/src/components/sections/CtaSection'
 import FooterSection from '@/src/components/sections/FooterSection'
 import CallAuvaTour from '@/src/components/ui/CallAuvaTour'
-import StoryThread from '@/src/components/story/StoryThread'
 
 export default function HomePage() {
   return (
     <>
       <Preloader />
       <Header />
-      <StoryThread />
       <main id="main">
         <HeroSection />
         <AboutSection />
