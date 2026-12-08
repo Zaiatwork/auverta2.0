@@ -18,7 +18,7 @@ export default function CtaSection({ home = false }: { home?: boolean }) {
     <section
       id="cta"
       ref={sectionRef}
-      className="bg-white px-[clamp(20px,5vw,72px)] py-[clamp(52px,6.5vw,88px)] text-night"
+      className="bg-paper px-[clamp(20px,5vw,72px)] py-[clamp(52px,6.5vw,88px)] text-night"
     >
       <div className="mx-auto grid max-w-[1280px] items-end gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
         <div data-auva-keepout>
