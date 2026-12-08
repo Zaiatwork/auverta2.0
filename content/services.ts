@@ -5,7 +5,7 @@ export const SERVICES = [
   { slug: 'digital-marketing', title: 'Digital marketing' },
   { slug: 'graphic-design-video', title: 'Graphic design & video' },
   { slug: 'creative-design', title: 'Creative design' },
-  { slug: 'seo', title: 'SEO / AEO / GEO' },
+  { slug: 'seo', title: 'SEO (getting found)' },
 ] as const
 
 export const START_SEGMENTS = [

@@ -43,7 +43,7 @@ export function PowerHero({ offer: o }: { offer: Offer }) {
           <p data-body-reveal className="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-night/60">
             <span>Super Power</span>
             <span aria-hidden="true">&middot;</span>
-            <span>{o.title}</span>
+            <span>{o.label ?? o.title}</span>
           </p>
 
           <WordReveal

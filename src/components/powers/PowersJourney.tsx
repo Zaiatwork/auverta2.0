@@ -44,6 +44,7 @@ interface SuperPowerSpec {
   indexLabel: string
   title: string
   subtitle: string
+  body: string
   image: string
   accent: string
   href: string
@@ -55,51 +56,56 @@ const SUPER_POWERS: SuperPowerSpec[] = [
     id: 'branding-identity',
     indexLabel: '01 / 05',
     title: 'Branding & Identity',
-    subtitle: 'Identity, systems, and visual direction built to stand apart.',
+    subtitle: 'Your brand’s face, voice and vibe.',
+    body: 'We figure out who you really are, then give you a look and a personality nobody can mistake for anyone else. Logo, colours, fonts, the whole outfit.',
     image: `${BASE}/images/super-power/creative.webp`,
     accent: '#5a1cff',
     href: '/services/branding-identity',
-    cta: 'Explore',
+    cta: 'Meet your brand',
   },
   {
     id: 'web-design-development',
     indexLabel: '02 / 05',
     title: 'Web Design & Development',
-    subtitle: 'Flagship websites engineered for craft, clarity, and speed.',
+    subtitle: 'A website that looks great and works like a dream.',
+    body: 'Fast, friendly and built to turn curious visitors into happy customers. No clunky bits. No waiting around.',
     image: `${BASE}/images/super-power/web.webp`,
     accent: '#ff3fa4',
     href: '/services/web-design-development',
-    cta: 'Explore',
+    cta: 'See the websites',
   },
   {
     id: 'ai-content',
     indexLabel: '03 / 05',
     title: 'AI Content Creation',
-    subtitle: 'Editorial campaign imagery and motion produced at studio taste.',
+    subtitle: 'Eye-catching pictures and videos, minus the photo shoot.',
+    body: 'We use clever AI tools and a lot of human taste to make images and little movies that make your campaigns pop.',
     image: `${BASE}/images/super-power/ai-content.webp`,
     accent: '#baff00',
     href: '/services/ai-content',
-    cta: 'Explore',
+    cta: 'Watch the magic',
   },
   {
     id: 'digital-marketing',
     indexLabel: '04 / 05',
     title: 'Digital Marketing',
-    subtitle: 'Paid, social, and launch systems focused on measurable momentum.',
+    subtitle: 'Get your brand in front of the right people.',
+    body: 'Ads, posts and launch plans that get the right crowd talking about you, and clicking on you.',
     image: `${BASE}/images/super-power/digital-marketing.webp`,
     accent: '#facce5',
     href: '/services/digital-marketing',
-    cta: 'Explore',
+    cta: 'Get noticed',
   },
   {
     id: 'seo',
     indexLabel: '05 / 05',
     title: 'SEO',
-    subtitle: 'Technical structure and organic authority that compound steadily.',
+    subtitle: 'Be the first thing people find.',
+    body: 'When someone searches for what you do, we help your website show up at the top of Google. We tidy the behind-the-scenes bits so it keeps working while you sleep.',
     image: `${BASE}/images/super-power/seo.webp`,
     accent: '#130d2a',
     href: '/services/seo',
-    cta: 'Explore',
+    cta: 'Climb the list',
   },
 ]
 
@@ -360,6 +366,9 @@ export default function PowersJourney() {
                   </h3>
                   <p className="mt-1.5 max-w-[44ch] text-xs leading-relaxed text-night/70 opacity-0 transition-opacity duration-300 group-data-[portal-active=true]:opacity-100 md:text-sm">
                     {sp.subtitle}
+                  </p>
+                  <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-night/60 opacity-0 transition-opacity duration-300 group-data-[portal-active=true]:opacity-100 md:text-sm">
+                    {sp.body}
                   </p>
                 </div>
                 {/* Only the front (active) frame takes pointer events, so this opens the card's own Super Power page */}
@@ -904,12 +913,16 @@ export default function PowersJourney() {
         style={{ overflowX: 'clip' }}
       >
         <div className="mx-auto flex max-w-[680px] flex-col items-center px-6 pt-20 pb-10 text-center">
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-night/60">Our Super Powers</p>
+          <p className="mb-6 max-w-[42ch] text-base font-medium leading-relaxed text-night">
+            Five things we&rsquo;re ridiculously good at. Pick one, or take the full team.
+          </p>
           <h2 className="auverta-headline text-[clamp(36px,5vw,72px)] text-night">
             <span>Different skills.</span>{' '}
             <span className="text-violet">One big picture.</span>
           </h2>
           <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-night/75">
-            Everything your next chapter needs. Nothing it doesn&apos;t.
+            Each Super Power is great on its own. Together, they&rsquo;re unstoppable. Everything we make fits together like puzzle pieces, so your brand looks and sounds like you everywhere people meet it.
           </p>
         </div>
 
@@ -968,11 +981,10 @@ export default function PowersJourney() {
         {/* Reduced motion Portfolio lead */}
         <div className="mx-auto max-w-[1280px] px-[clamp(20px,5vw,72px)] pt-12 pb-6">
           <h2 className="auverta-headline text-[clamp(36px,5.2vw,76px)] text-night">
-            Proof built in <span className="text-violet">(public).</span>
+            Proof, built <span className="text-violet">(in).</span>
           </h2>
           <p className="mt-4 max-w-[46ch] text-base leading-[1.65] text-night/75 md:text-lg">
-            Five flagship engagements across brand identity, web craft, AI production, and
-            compounding search growth.
+            Don&rsquo;t take our word for it. Here&rsquo;s some of what we&rsquo;ve been up to.
           </p>
         </div>
       </section>
@@ -1073,14 +1085,20 @@ export default function PowersJourney() {
         >
           <div
             data-tour-target="powers-intro-title"
-            className="flex max-w-[480px] flex-col items-center rounded-full bg-[radial-gradient(ellipse_at_center,rgba(250,249,252,0.92)_0%,rgba(250,249,252,0.6)_58%,transparent_80%)] px-6 py-7 text-center"
+            className="flex max-w-[560px] flex-col items-center rounded-full bg-[radial-gradient(ellipse_at_center,rgba(250,249,252,0.92)_0%,rgba(250,249,252,0.6)_58%,transparent_80%)] px-6 py-7 text-center"
           >
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-night/60">
+              Our Super Powers
+            </p>
+            <p className="mb-5 max-w-[38ch] text-sm font-medium leading-relaxed text-night md:text-base">
+              Five things we&rsquo;re ridiculously good at. Pick one, or take the full team.
+            </p>
             <h2 className="auverta-headline text-center text-[clamp(30px,4.2vw,58px)] text-night">
               <span className="block">Different skills.</span>
               <span className="block text-violet">One big picture.</span>
             </h2>
             <p className="mt-3.5 max-w-[38ch] text-sm leading-relaxed text-night/70 md:text-base">
-              Everything your next chapter needs. Nothing it doesn&apos;t.
+              Each Super Power is great on its own. Together, they&rsquo;re unstoppable. Everything we make fits together like puzzle pieces, so your brand looks and sounds like you everywhere people meet it.
             </p>
           </div>
         </div>
@@ -1092,16 +1110,15 @@ export default function PowersJourney() {
             opacity: 0,
             willChange: 'transform, opacity',
           }}
-          className="pointer-events-none absolute inset-0 z-[15] flex items-end px-[clamp(20px,5vw,72px)] pb-8 md:pb-12"
+          className="pointer-events-none absolute inset-0 z-[15] flex items-end px-[clamp(20px,5vw,72px)] pb-4 md:pb-6"
         >
           <div className="mx-auto w-full max-w-[1280px]">
             <h2 className="auverta-headline max-w-[14ch] text-[clamp(38px,5.8vw,86px)] text-night">
-              Proof built in <span className="text-violet">(public).</span>
+              Proof, built <span className="text-violet">(in).</span>
             </h2>
             <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
               <p className="max-w-[46ch] text-base leading-[1.65] text-night/75 md:text-lg">
-                Selected engagements across brand identity, web craft, AI production, and compounding
-                search growth.
+                Don&rsquo;t take our word for it. Here&rsquo;s some of what we&rsquo;ve been up to.
               </p>
               <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-night/55">
                 <span>Portfolio archive below</span>
@@ -1121,7 +1138,7 @@ export default function PowersJourney() {
           <span className="block h-5 w-px bg-night/30" />
         </div>
 
-        {/* Layer 4 (top): Portal pager dots synchronized with crossover completion */}
+        {/* Layer 4 (top): Portal pager dots, hidden on request (kept in the DOM so GSAP refs resolve) */}
         <nav
           ref={dotsRef}
           aria-label="Super Powers portal frames"
@@ -1129,7 +1146,7 @@ export default function PowersJourney() {
             opacity: 0,
             pointerEvents: dotsInteractive ? 'auto' : 'none',
           }}
-          className={`absolute z-30 flex items-center gap-1.5 ${
+          className={`absolute z-30 hidden items-center gap-1.5 ${
             isCompact
               ? 'bottom-[86px] left-1/2 -translate-x-1/2 flex-row'
               : 'right-5 top-1/2 -translate-y-1/2 flex-col'

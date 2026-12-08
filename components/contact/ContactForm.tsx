@@ -24,7 +24,7 @@ export default function ContactForm() {
   const row = 'grid items-start gap-1 py-2 md:grid-cols-[8rem_1fr] md:gap-6'
   const label = 'font-mono text-xs uppercase tracking-[0.18em] text-night md:pt-[0.9em]'
   const field =
-    'w-full bg-transparent font-display text-[clamp(30px,3.3vw,58px)] font-extrabold uppercase leading-[1.05] tracking-[-0.04em] text-night outline-none placeholder:text-night/20 focus-visible:placeholder:text-night/35'
+    'w-full bg-transparent font-display text-[clamp(30px,3.3vw,58px)] font-extrabold uppercase leading-[1.05] tracking-[-0.04em] text-night outline-none placeholder:text-night/20 focus-visible:placeholder:text-night/35 max-md:placeholder:text-[16px]'
 
   return (
     <div className="flex min-h-dvh flex-col px-5 pb-6 pt-6 text-night md:px-6">
@@ -52,9 +52,10 @@ export default function ContactForm() {
           <input id="c-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" pattern="^\+?[0-9 ()\-]{6,}$" placeholder={CONTACT.placeholders.phone} className={field} />
         </div>
         <fieldset className={row}>
-          <legend className="sr-only">Interest</legend>
-          <span aria-hidden className={label}>Interest</span>
+          <legend className="sr-only">{CONTACT.interestLabel} {CONTACT.interestHint}</legend>
+          <span aria-hidden className={label}>{CONTACT.interestLabel}</span>
           <div className="flex flex-wrap gap-2.5 pt-1">
+            <p aria-hidden className="w-full font-mono text-xs text-night/55">{CONTACT.interestHint}</p>
             {CONTACT.interests.map((o) => (
               <label key={o} className="cursor-pointer">
                 <input type="radio" name="interest" value={o} className="peer sr-only" />
@@ -73,15 +74,15 @@ export default function ContactForm() {
         <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-10">
           <div className="font-mono text-xs uppercase tracking-[0.18em] text-night">
             <p>
-              By clicking on &ldquo;Send&rdquo;, you accept{' '}
-              <Link href="/privacy" className="border-b border-dashed border-night/50 hover:text-violet">our policy</Link>.
+              {CONTACT.consent} (Here&rsquo;s our{' '}
+              <Link href="/privacy" className="border-b border-dashed border-night/50 hover:text-violet">Privacy Policy</Link>.)
             </p>
-            <p role="status" className="mt-2 normal-case tracking-normal text-night/55">
-              {sent ? 'Opening your email app…' : 'DRAFT: Send opens your email app until the form backend is connected.'}
+            <p role="status" className="mt-2 max-w-[60ch] normal-case tracking-normal text-night/55">
+              {sent ? 'Opening your email app…' : CONTACT.mailtoNote}
             </p>
           </div>
           <button type="submit" className="rounded-lg bg-night px-3 py-1 font-display text-[clamp(24px,2.2vw,36px)] font-extrabold uppercase tracking-[-0.04em] text-fog transition-colors hover:bg-violet">
-            Send
+            {CONTACT.send}
           </button>
         </div>
       </form>

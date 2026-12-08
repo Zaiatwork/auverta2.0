@@ -11,46 +11,44 @@ import {
 } from 'framer-motion'
 import { PhotoCard } from '@/src/components/cards/PhotoCard'
 import { prefersReducedMotion, scrollToTarget } from '@/src/lib/motion'
+import { FLOW_STEPS, HOME_FLOW } from '@/content/flow'
 
 type FlowItem = {
   step: string
   title: string
   meta: string
   img: string
+  line?: string
 }
 
-const ITEMS: FlowItem[] = [
-  {
-    step: '01',
-    title: 'Discovery',
-    meta: 'Brief & Audit',
-    img: '/images/flow/discovery.webp',
-  },
-  {
-    step: '02',
-    title: 'Strategy',
-    meta: 'Positioning',
-    img: '/images/flow/strategy.webp',
-  },
-  {
-    step: '03',
-    title: 'Build',
-    meta: 'Brand & Web',
-    img: '/images/flow/build.webp',
-  },
-  {
-    step: '04',
-    title: 'Launch',
-    meta: 'Polish & Ship',
-    img: '/images/flow/launch.webp',
-  },
-  {
-    step: '05',
-    title: 'Grow',
-    meta: 'Content & Scale',
-    img: '/images/flow/grow.webp',
-  },
-]
+// Heading and default step words: content/flow.ts, the same on every page. A Super Power page may override
+// the step words with its own `flow` in content/offers.ts.
+function FlowHeading({ faqLink }: { faqLink: boolean }) {
+  return (
+    <>
+      {/* Kept to one line on desktop so it clears the first card, which sits centred in the viewport. */}
+      <h2 className="auverta-headline text-[clamp(30px,3.4vw,52px)] text-night">
+        {HOME_FLOW.heading} <span className="text-violet">{HOME_FLOW.accent}</span>
+      </h2>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6">
+      <p className="text-base text-night/75 md:text-lg">{HOME_FLOW.subline}</p>
+      {faqLink && (
+      <a
+        href="#faq"
+        onClick={(e) => {
+          e.preventDefault()
+          scrollToTarget('#faq', 1.2, -24)
+        }}
+        // Hidden on phones: the header would sit under the first card, and every card links to the FAQ anyway.
+        className="pointer-events-auto max-md:hidden inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-night/80 transition-colors hover:text-violet"
+      >
+        {HOME_FLOW.faqLink} <span aria-hidden="true">&rarr;</span>
+      </a>
+      )}
+      </div>
+    </>
+  )
+}
 
 const DESKTOP = { R: 680, dTheta: 56, dY: 205, perspective: 1350 }
 const COMPACT = { R: 450, dTheta: 60, dY: 170, perspective: 950 }
@@ -102,7 +100,7 @@ function HelixCard({
         className="group pointer-events-auto block w-[68vw] max-w-[360px] rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet md:w-[34vw] md:max-w-[540px]"
       >
         <span className="relative block overflow-hidden rounded-[22px] border border-night/12 bg-paper auverta-card-shadow">
-          <span className="relative block aspect-[4/5] overflow-hidden bg-night md:aspect-[16/10]">
+          <span className={`relative block overflow-hidden bg-night md:aspect-[16/10] ${item.line ? 'aspect-[16/10]' : 'aspect-[4/5]'}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`${BASE}${item.img}`}
@@ -127,10 +125,16 @@ function HelixCard({
                 {item.title}
               </span>
             </span>
-            <span className="hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-night/60 sm:inline">
+            <span className={`hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-night/60 ${item.line ? 'lg:inline' : 'sm:inline'}`}>
               {item.meta} &rarr;
             </span>
           </span>
+          {item.line && (
+            <span className="block bg-paper/95 px-5 pb-4 text-sm leading-snug text-night/70">
+              <span className="font-semibold text-night lg:hidden">{item.meta} </span>
+              {item.line}
+            </span>
+          )}
 
           <motion.span
             aria-hidden="true"
@@ -144,7 +148,15 @@ function HelixCard({
 }
 
 // nextHref: the section after Flow on this page (cards scroll there)
-export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: string }) {
+// steps: this page's own tag and one-liner per card; without it the cards use the words in content/flow.ts.
+export default function FlowTunnelSection({
+  nextHref = '#faq',
+  steps = HOME_FLOW.steps,
+}: {
+  nextHref?: string
+  steps?: Pick<FlowItem, 'meta' | 'line'>[]
+}) {
+  const items: FlowItem[] = FLOW_STEPS.map((it, i) => ({ ...it, ...steps[i] }))
   const ref = useRef<HTMLElement>(null)
   const [reduce, setReduce] = useState(false)
   const [compact, setCompact] = useState(false)
@@ -164,7 +176,7 @@ export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: st
   const geoRef = useRef(geo)
   // eslint-disable-next-line react-hooks/refs -- read inside Framer Motion transform outside render
   geoRef.current = geo
-  const last = ITEMS.length - 1
+  const last = items.length - 1
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const raw = useTransform(scrollYProgress, [0.04, 0.96], [0, last])
@@ -199,11 +211,9 @@ export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: st
         className="border-t border-night/8 bg-paper px-[clamp(20px,5vw,72px)] py-[clamp(52px,6.5vw,88px)] text-night"
       >
         <div className="mx-auto max-w-[1280px]">
-          <h2 className="auverta-headline text-[clamp(44px,6vw,88px)] text-night">
-            Our <span className="text-violet">(Flow)</span>
-          </h2>
+          <FlowHeading faqLink={nextHref === '#faq'} />
           <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {ITEMS.map((it) => (
+            {items.map((it) => (
               <li key={it.title}>
                 <PhotoCard
                   imageUrl={it.img}
@@ -213,6 +223,7 @@ export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: st
                   meta={it.meta}
                   aspectClass="aspect-[3/2]"
                 />
+                {it.line && <p className="mt-2 text-sm leading-snug text-night/70">{it.line}</p>}
               </li>
             ))}
           </ul>
@@ -226,7 +237,7 @@ export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: st
       id="flow"
       ref={ref}
       className="relative border-t border-night/8 bg-paper text-night"
-      style={{ height: `${(ITEMS.length + 0.1) * 60}vh`, overflowX: 'clip' }}
+      style={{ height: `${(items.length + 0.1) * 60}vh`, overflowX: 'clip' }}
     >
       <div
         data-tour-target="flow-stage"
@@ -240,9 +251,7 @@ export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: st
           className="pointer-events-none absolute inset-x-0 top-0 z-20 px-[clamp(20px,5vw,72px)] pt-16 md:pt-20 will-change-transform"
         >
           <div className="mx-auto max-w-[1280px]">
-            <h2 className="auverta-headline text-[clamp(42px,5.8vw,86px)] text-night">
-              Our <span className="text-violet">(Flow)</span>
-            </h2>
+            <FlowHeading faqLink={nextHref === '#faq'} />
           </div>
         </motion.div>
 
@@ -254,7 +263,7 @@ export default function FlowTunnelSection({ nextHref = '#faq' }: { nextHref?: st
             className="pointer-events-none absolute inset-0"
             style={{ transform: scene, transformStyle: 'preserve-3d' }}
           >
-            {ITEMS.map((item, i) => (
+            {items.map((item, i) => (
               <HelixCard key={item.title} item={item} i={i} active={active} geo={geo} nextHref={nextHref} />
             ))}
           </motion.div>

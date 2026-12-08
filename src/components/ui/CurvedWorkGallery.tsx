@@ -22,9 +22,18 @@ interface CurvedWorkGalleryProps {
   reduceMotion: boolean
   onActiveChange?: (index: number, item: WorkGalleryItem) => void
   onSelectItem?: (item: WorkGalleryItem) => void
+  /** Extra overlay inside the stage (e.g. the active caption). */
+  children?: React.ReactNode
 }
 
-const wrap = (v: number, span: number) => ((((v + span / 2) % span) + span) % span) - span / 2
+// No frame: the stage dissolves into the page on all four sides
+const STAGE_FADE: React.CSSProperties = {
+  maskImage:
+    'linear-gradient(90deg, transparent, black 7%, black 93%, transparent), linear-gradient(transparent, black 6%, black 90%, transparent)',
+  maskComposite: 'intersect',
+}
+
+const wrap =(v: number, span: number) => ((((v + span / 2) % span) + span) % span) - span / 2
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
 const smoothstep = (e0: number, e1: number, x: number) => {
   const t = clamp((x - e0) / (e1 - e0), 0, 1)
@@ -234,6 +243,7 @@ export default function CurvedWorkGallery({
   reduceMotion,
   onActiveChange,
   onSelectItem,
+  children,
 }: CurvedWorkGalleryProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const labelElsRef = useRef<Array<HTMLDivElement | null>>([])
@@ -246,7 +256,6 @@ export default function CurvedWorkGallery({
   useEffect(() => {
     viewModeRef.current = viewMode
   }, [viewMode])
-
   useEffect(() => {
     itemsRef.current = items
     callbacksRef.current = { onActiveChange, onSelectItem }
@@ -738,7 +747,8 @@ export default function CurvedWorkGallery({
         ref={stageRef}
         tabIndex={0}
         aria-label="Portfolio gallery. Drag or use arrow keys"
-        className="relative h-[460px] w-full touch-pan-y overflow-hidden rounded-[26px] border border-night/10 bg-paper focus-visible:outline-2 focus-visible:outline-violet sm:h-[540px]"
+        className="relative h-[460px] w-full touch-pan-y overflow-hidden bg-paper focus-visible:outline-2 focus-visible:outline-violet sm:h-[540px]"
+        style={STAGE_FADE}
       >
         {/* Tilted JetBrains Mono card index labels anchored to curved card top edges */}
         {deckItems.map((item, i) => (
@@ -755,6 +765,7 @@ export default function CurvedWorkGallery({
           </div>
         ))}
       </div>
+      {children}
     </div>
   )
 }

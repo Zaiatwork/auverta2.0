@@ -55,9 +55,16 @@ const REEL_CARDS = [
   },
 ]
 
+// Footer column title and button per Super Power (Auverta Website Copy, section 9).
+const COLUMN_COPY: Record<string, { title: string; cta: string }> = {
+  'branding-identity': { title: 'Branding', cta: 'Start a branding project' },
+  'web-design-development': { title: 'Websites', cta: 'Start a website project' },
+  'ai-content': { title: 'AI Content', cta: 'Start a content project' },
+  'digital-marketing': { title: 'Digital Marketing', cta: 'Start a marketing project' },
+  seo: { title: 'SEO', cta: 'Start a Google-glow-up project' },
+}
+
 const NAV_ITEMS = [
-  { label: 'Home', href: '#hero' },
-  { label: 'About', href: '#about' },
   { label: 'Super Powers', href: '#super-powers' },
   { label: 'Portfolio', href: '#portfolio' },
   { label: 'Our Flow', href: '#flow' },
@@ -347,7 +354,7 @@ export default function FooterSection() {
             </nav>
 
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/50">
-              &copy; {new Date().getFullYear()} {SITE.name}
+              &copy; {new Date().getFullYear()} {SITE.name}. Made with colour, coffee and a lot of care.
             </p>
           </div>
         </div>
@@ -359,10 +366,10 @@ export default function FooterSection() {
           {OFFERS.map((o) => (
             <li key={o.slug} className="flex flex-col gap-1.5 text-sm">
               <Link href={serviceHref(o.slug)} className="font-display text-base font-extrabold tracking-[-0.02em] text-paper transition-colors hover:text-lime">
-                {o.title}
+                {COLUMN_COPY[o.slug]?.title ?? o.title}
               </Link>
               <Link href={lpHref(o.slug)} className="font-mono text-[10px] uppercase tracking-[0.14em] text-lime transition-opacity hover:opacity-80">
-                Start a project &rarr;
+                {COLUMN_COPY[o.slug]?.cta ?? 'Start a project'} &rarr;
               </Link>
               {o.cases.map((c) => (
                 <Link key={c.slug} href={caseHref(o.slug, c.slug)} className="text-paper/60 transition-colors hover:text-lime">
@@ -398,7 +405,7 @@ export default function FooterSection() {
       {/* 5. Bottom Signature Strip */}
       <div>
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-[clamp(20px,4vw,56px)] py-4 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/65 md:pr-36">
-          <p>We craft bold design &amp; clean code.</p>
+          <p>Bold design. Smooth sailing.</p>
           <div className="flex items-center gap-6">
             <span className="tabular-nums">{studioClock || '--:--:--'}</span>
             <button
@@ -406,7 +413,7 @@ export default function FooterSection() {
               onClick={() => scrollToTarget(0, 1.5, 0)}
               className="inline-flex min-h-[28px] items-center gap-1.5 text-lime transition-opacity hover:opacity-80"
             >
-              <span>Back to top</span>
+              <span>Take me back up</span>
               <span aria-hidden="true">&uarr;</span>
             </button>
           </div>

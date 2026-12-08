@@ -89,25 +89,22 @@ export default function HeroSection() {
             data-body-reveal
             className="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-night/60"
           >
-            <span>Independent minds</span>
-            <span aria-hidden="true">&middot;</span>
-            <span>Small studio</span>
-            <span aria-hidden="true">&middot;</span>
-            <span>Big energy</span>
+            <span>Small studio.</span>
+            <span>Big ideas.</span>
           </p>
 
           <div data-tour-target="hero-headline" className="w-full text-center">
             <WordReveal
               as="h1"
-              ariaLabel="A little bold. A lot of possibility."
+              ariaLabel="Big ideas deserve a bold brand."
               className="mt-5 text-[clamp(48px,12vw,72px)] text-night md:text-[clamp(56px,8.6vw,132px)]"
               lines={[
-                { segments: [{ text: 'A little bold.' }] },
-                { segments: [{ text: 'A lot of' }] },
+                { segments: [{ text: 'Big ideas' }] },
+                { segments: [{ text: 'deserve a' }] },
                 {
                   segments: [
                     {
-                      text: '(possibility).',
+                      text: '(bold)',
                       className: 'text-violet',
                       underline: (
                         <svg
@@ -127,6 +124,7 @@ export default function HeroSection() {
                         </svg>
                       ),
                     },
+                    { text: 'brand.' },
                   ],
                 },
               ]}
@@ -137,8 +135,9 @@ export default function HeroSection() {
             data-body-reveal
             className="mx-auto mt-7 max-w-[46ch] text-center text-base leading-[1.6] text-night/75 md:text-lg"
           >
-            We turn ambitious businesses into brands people feel, remember, and choose — brand,
-            web, and growth under one roof.
+            Hi, we&rsquo;re Auverta. We&rsquo;re a small studio that turns ambitious businesses into
+            brands people remember. We handle the look, the website and the buzz, so you can get on
+            with the big stuff.
           </p>
 
           <div
@@ -154,7 +153,7 @@ export default function HeroSection() {
                 scrollToTarget('#cta', 1.4, 0)
               }}
             >
-              Let&apos;s make something
+              Start a project
             </ConnectButton>
 
             <a
@@ -165,7 +164,7 @@ export default function HeroSection() {
               }}
               className="group inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap text-sm font-semibold text-night/80 transition-colors hover:text-violet"
             >
-              <span>Explore Super Powers</span>
+              <span>Meet the Super Powers</span>
               <span
                 aria-hidden="true"
                 className="inline-block transition-transform duration-200 group-hover:translate-y-0.5"
@@ -183,7 +182,7 @@ export default function HeroSection() {
         className="mx-auto mt-6 flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-4 border-t border-night/10 pt-5"
       >
         <p className="text-sm font-medium text-night/70">
-          Brand thinking &middot; Digital making &middot; Human connection
+          Auverta (aw-VUR-tuh)
         </p>
         <a
           href="#about"
@@ -193,7 +192,7 @@ export default function HeroSection() {
           }}
           className="inline-flex min-h-[40px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-night/70 transition-colors hover:text-violet"
         >
-          <span>Scroll to get to know us</span>
+          <span>Scroll for the good stuff</span>
           <span aria-hidden="true">&darr;</span>
         </a>
       </div>

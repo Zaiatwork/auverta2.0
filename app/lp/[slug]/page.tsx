@@ -8,7 +8,7 @@ import { Included } from '@/src/components/lp/Included'
 import { ProcessChain } from '@/src/components/lp/ProcessChain'
 import { CaseCards } from '@/src/components/lp/CaseCards'
 import { PricingBand } from '@/src/components/lp/PricingBand'
-import { DarkFaq } from '@/src/components/lp/DarkFaq'
+import FaqSection from '@/src/components/sections/FaqSection'
 import { ClosingPanel } from '@/src/components/lp/ClosingPanel'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -38,7 +38,7 @@ export default async function LandingPage({ params }: Props) {
       <ProcessChain />
       <CaseCards offer={o} />
       <PricingBand image={o.image} alt={o.title} />
-      <DarkFaq items={o.faq} />
+      <FaqSection items={o.faq} title={o.faqTitle} />
       <ClosingPanel
         subject={`Project: ${o.title}`}
         related={[

@@ -53,19 +53,16 @@ export default function AboutSection() {
         <div data-auva-keepout className="flex flex-col items-start">
           <WordReveal
             as="h2"
-            ariaLabel="Not another agency. Your next unfair advantage."
+            ariaLabel="Not another agency."
             className="max-w-[14ch] text-[clamp(40px,5.4vw,78px)] text-night"
             lines={[
-              { segments: [{ text: 'Not another agency.' }] },
-              {
-                segments: [
-                  { text: 'Your next' },
-                  { text: 'unfair', className: 'text-violet' },
-                  { text: 'advantage.' },
-                ],
-              },
+              { segments: [{ text: 'Not another' }] },
+              { segments: [{ text: 'agency.', className: 'text-violet' }] },
             ]}
           />
+          <p data-about-reveal className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-night/60">
+            Auverta. Say it: aw-VUR-tuh.
+          </p>
         </div>
 
         {/* Right column: studio manifesto prose + smooth jump to Super Powers */}
@@ -77,16 +74,16 @@ export default function AboutSection() {
             data-about-reveal
             className="text-base leading-[1.68] text-night/80 md:text-lg"
           >
-            We&rsquo;re a curious bunch of thinkers, makers and slightly obsessive detail people. We
-            connect the dots between who you are and who you could become.
+            Agencies love big words and bigger slide decks. We love good ideas and straight talk.
           </p>
 
           <p
             data-about-reveal
             className="mt-5 text-base leading-[1.68] text-night/70 md:text-lg"
           >
-            No complicated layers. No one-size-fits-all. Just sharp thinking, good energy and work
-            that actually moves your business forward.
+            We&rsquo;re a small team of curious thinkers and detail-obsessed makers, and we treat every
+            brand like it&rsquo;s the only one in the room. No cookie-cutter plans. No jargon. Just
+            fresh thinking, made with care, made for you.
           </p>
 
           <div data-about-reveal className="mt-8">
@@ -98,12 +95,12 @@ export default function AboutSection() {
               }}
               className="group inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap border-b border-night/25 pb-1.5 text-sm font-semibold text-night transition-colors duration-200 hover:border-violet hover:text-violet focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet"
             >
-              <span>A little more about what we do</span>
+              <span>See what we&rsquo;re good at</span>
               <span
                 aria-hidden="true"
-                className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="inline-block transition-transform duration-200 group-hover:translate-x-0.5"
               >
-                &#8599;
+                &rarr;
               </span>
             </a>
           </div>

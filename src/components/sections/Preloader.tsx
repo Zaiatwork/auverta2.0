@@ -197,6 +197,9 @@ export default function Preloader() {
           const targetMarkRect = (targetMark ?? targetLogo)?.getBoundingClientRect()
 
           if (targetMarkRect && curMarkRect.width > 0 && targetMarkRect.width > 0) {
+            // Header logo stays hidden until the flying logo lands on it (fade-out at flipStart+0.75), so only one shows
+            gsap.fromTo(targetLogo, { opacity: 0 }, { opacity: 1, duration: 0.2, delay: 0.75, ease: 'power2.out' })
+
             const targetScale = targetMarkRect.height / curMarkRect.height
             const curWrapRect = logoWrap.getBoundingClientRect()
 
@@ -219,6 +222,9 @@ export default function Preloader() {
               duration: 0.82,
               ease: 'power3.inOut',
             })
+
+            // Lime mark lands as the header's Night mark, so the handoff has no colour jump
+            gsap.to(mark.querySelectorAll('path'), { fill: '#130d2a', duration: 0.5, delay: 0.3, ease: 'power2.inOut' })
 
             // Wordmark shifts crisply from white -> dark Night ink once its top path rises into exposed light Paper
             gsap.to(wordmark, {
@@ -263,6 +269,7 @@ export default function Preloader() {
       ctx.revert()
       emitLift()
       emitHeroReveal()
+      gsap.to('[data-header-logo-target]', { opacity: 1, duration: 0.2, overwrite: true })
       gsap.to(logoWrap, { opacity: 0, duration: 0.2, ease: 'power2.out' })
       gsap.to(overlay, {
         yPercent: 100,

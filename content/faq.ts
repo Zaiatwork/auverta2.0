@@ -1,31 +1,40 @@
 import type { Faq } from '@/types/content'
 
-// Home page FAQ (src/components/sections/FaqSection.tsx). draft: shown with a visible placeholder flag
-// until the owner approves the answer. No timelines or response times until they are confirmed.
+// FAQ heading: first line per page, then "We’ve got (answers)." on every page.
+// Super Power pages set their first line and questions in content/offers.ts (`faqTitle`, `faq`).
+export const HOME_FAQ_TITLE = 'Questions?'
+export const FAQ_ACCENT_LINE = ['We’ve got', '(answers).'] as const
+
+// Home page FAQ (src/components/sections/FaqSection.tsx). Owner copy from "Auverta Website Copy", section 7.
+// draft: shows a visible placeholder flag until the owner approves the answer.
 export const HOME_FAQ: (Faq & { draft?: boolean })[] = [
   {
-    q: 'What does Auverta do?',
-    a: 'We bring brand strategy, visual identity, websites and creative marketing together. One connected team, from the first big question to the final little detail.',
+    q: 'So… what does Auverta actually do?',
+    a: 'We help businesses look great and get noticed. That means creating your brand (your look and personality), building your website, making eye-catching pictures and videos, getting you in front of the right people, and helping you show up on Google. One friendly team, all under one roof.',
   },
   {
     q: 'Who do you work with?',
-    a: 'Ambitious startups, growing small businesses and established brands ready for a sharper point of view: founders and teams who care about craft and momentum.',
-    draft: true,
+    a: 'Ambitious businesses of all shapes and sizes: new startups, growing brands, and family businesses with big plans. If you’re ready to stand out, you’re our kind of people.',
   },
   {
     q: 'How long does a project take?',
-    a: 'It depends on the scope. We agree a timeline with you before work starts.',
-    draft: true,
+    a: 'It depends on what we’re making. Giving a logo a glow-up is quicker than building a whole website. After our first chat, we’ll give you a clear timeline so there are no surprises.',
   },
   {
-    q: 'Can we start with just one thing?',
-    a: 'Yes. Start with brand, web, or growth alone. Everything we build is modular, so it connects cleanly whenever you are ready for the next piece.',
-    draft: true,
+    q: 'Can I start with just one service?',
+    a: 'Absolutely. Plenty of people start with one Super Power and add more later. Start small, go big whenever you’re ready.',
   },
   {
-    q: 'How do we get started?',
-    a: 'Drop us a note with what you are building and where you want to take it. We reply with clear next steps, no drawn-out pitch theatre.',
-    draft: true,
+    q: 'How do I get started?',
+    a: 'Easy. Hit “Let’s Connect”, tell us a bit about your idea, and we’ll write back to set up a friendly first chat. No pressure, no jargon.',
+  },
+  {
+    q: 'How much does it cost?',
+    a: 'Every project is different, so we don’t do one-size-fits-all price tags. Tell us what you’re dreaming up and we’ll send you a clear quote.',
+  },
+  {
+    q: 'What do I need to bring to the first chat?',
+    a: 'Just yourself and your ideas. Messy notes, screenshots, “I like this” links, all welcome. We’ll help you sort the rest.',
   },
 ]
 

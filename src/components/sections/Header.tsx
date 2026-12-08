@@ -17,11 +17,8 @@ const NAV_LINKS = [
 // Sections watched for the active link; ones not in the nav clear it.
 const WATCHED = ['#hero', '#about', ...NAV_LINKS.map((l) => l.href)]
 
-const FLOAT_AT = 120 // px scrolled before the bar turns into the floating pill
 const TUCK_AFTER = 0.6 // viewport heights scrolled before the pill hides on scroll-down
 
-const NAV_LINK_CLASS =
-  'relative inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap text-sm font-medium text-night/70 transition-colors duration-200 hover:text-night after:absolute after:bottom-1.5 after:left-0 after:h-[1.5px] after:w-full after:origin-left after:scale-x-0 after:bg-violet after:transition-transform after:duration-200 hover:after:scale-x-100'
 const PILL_LINK_CLASS =
   'relative z-10 inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-night/70 transition-colors duration-200 hover:text-night aria-[current=true]:text-night'
 
@@ -35,7 +32,6 @@ export default function Header() {
   const pillLinksRef = useRef<Record<string, HTMLAnchorElement | null>>({})
 
   const [menuOpen, setMenuOpen] = useState(false)
-  const [floating, setFloating] = useState(false)
   const [tucked, setTucked] = useState(false)
   const [active, setActive] = useState<string | null>(null)
 
@@ -76,12 +72,11 @@ export default function Header() {
     return () => ctx.revert()
   }, [isHome])
 
-  // Bar -> floating pill, hide on scroll-down, page progress line
+  // Hide the pill on scroll-down, page progress line
   useEffect(() => {
     ensureGsap()
     const reduced = prefersReducedMotion()
     const sync = (y: number, direction: number, progress: number) => {
-      setFloating(y > FLOAT_AT)
       setTucked(!reduced && direction === 1 && y > window.innerHeight * TUCK_AFTER)
       if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`
     }
@@ -121,7 +116,7 @@ export default function Header() {
     if (!ind) return
     ensureGsap()
     const link = active ? pillLinksRef.current[active] : null
-    if (!link || !floating) {
+    if (!link) {
       gsap.to(ind, { opacity: 0, duration: 0.2, ease: 'power2.out' })
       return
     }
@@ -142,7 +137,7 @@ export default function Header() {
       { x: prev.left - parent.left, scaleX: prev.width / target.width, transformOrigin: 'left center' },
       { x, scaleX: 1, opacity: 1, duration: 0.45, ease: 'power3.out', overwrite: true },
     )
-  }, [active, floating])
+  }, [active])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -160,70 +155,26 @@ export default function Header() {
     scrollToTarget(href, 1.25, -24)
   }
 
-  const pillHidden = !floating || (tucked && !menuOpen)
+  const pillHidden = tucked && !menuOpen
 
   return (
     <>
       <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-0 z-50">
-        {/* Top of page: full-width bar */}
+        {/* Centred floating pill from the top of the page; tucks away on scroll-down */}
         <div
-          inert={floating}
-          className={`pointer-events-auto border-b border-night/10 bg-paper/80 px-[clamp(20px,5vw,72px)] backdrop-blur-xl transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
-            floating ? 'pointer-events-none -translate-y-full opacity-0' : ''
-          }`}
-        >
-          <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 md:gap-8">
-            <Link
-              href={hrefFor('#hero')}
-              onClick={(e) => handleAnchor(e, '#hero')}
-              aria-label="Auverta Studio home"
-              data-header-logo-target
-              className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap transition-opacity duration-200 hover:opacity-85"
-            >
-              <Logo size="sm" markColor="var(--lime)" markStroke="rgba(19, 13, 42, 0.24)" textColor="var(--night)" />
-            </Link>
-
-            <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
-              {NAV_LINKS.map((item) => (
-                <Link key={item.href} href={hrefFor(item.href)} onClick={(e) => handleAnchor(e, item.href)} className={NAV_LINK_CLASS}>
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="hidden lg:block">
-                <ConnectButton href={hrefFor('#cta')} onClick={(e) => handleAnchor(e, '#cta')} size="sm" />
-              </div>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-nav-sheet"
-                aria-label="Open navigation menu"
-                className={MENU_BUTTON_CLASS}
-              >
-                Menu
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* After scrolling: floating island pill */}
-        <div
-          inert={!floating}
           className={`pointer-events-auto absolute left-1/2 top-3 w-[min(calc(100%-24px),760px)] -translate-x-1/2 transition-[opacity,transform] duration-300 ease-out focus-within:translate-y-0 focus-within:opacity-100 motion-reduce:transition-none ${
             pillHidden ? '-translate-y-[140%] opacity-0' : 'translate-y-0 opacity-100'
-          } ${floating ? '' : 'pointer-events-none'}`}
+          }`}
         >
           <div className="relative flex h-14 items-center justify-between gap-3 overflow-hidden rounded-full border border-night/10 bg-paper/85 pl-5 pr-2 auverta-card-shadow backdrop-blur-xl">
             <Link
               href={hrefFor('#hero')}
               onClick={(e) => handleAnchor(e, '#hero')}
               aria-label="Auverta Studio home"
+              data-header-logo-target
               className="inline-flex min-h-[40px] shrink-0 items-center transition-opacity duration-200 hover:opacity-85"
             >
-              <Logo size="sm" markColor="var(--lime)" markStroke="rgba(19, 13, 42, 0.24)" textColor="var(--night)" />
+              <Logo size="sm" markColor="var(--night)" textColor="var(--night)" />
             </Link>
 
             <nav aria-label="Primary navigation" className="relative hidden items-center lg:flex">

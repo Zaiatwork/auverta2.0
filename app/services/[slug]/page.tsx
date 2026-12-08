@@ -17,7 +17,12 @@ const find = (slug: string) => SERVICES.find((s) => s.slug === slug)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = find((await params).slug)
   if (!s) return {}
-  return pageMeta({ title: s.title, description: getOffer(s.slug)?.intro ?? `${s.title} from Auverta Studio.`, path: `/services/${s.slug}` })
+  const o = getOffer(s.slug)
+  return pageMeta({
+    title: o?.metaTitle ?? s.title,
+    description: o?.metaDescription ?? o?.intro ?? `${s.title} from Auverta Studio.`,
+    path: `/services/${s.slug}`,
+  })
 }
 
 export default async function ServicePage({ params }: Props) {

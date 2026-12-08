@@ -46,13 +46,13 @@ export function CaseCards({ offer, showServiceLink = true }: { offer: Offer; sho
                       accent ? 'bg-night/35 text-white' : 'bg-violet text-white'
                     }`}
                   >
-                    {offer.title}
+                    {offer.pill ?? offer.title}
                   </span>
                   <h3 className="mt-6 font-display text-[clamp(24px,2.4vw,30px)] font-extrabold leading-[1.05] tracking-[-0.04em]">
                     {c.title}
                   </h3>
                   <p className={`mt-3 text-sm leading-[1.6] ${accent ? 'text-white/85' : 'text-night/75'}`}>
-                    Full case study coming soon.
+                    Full story coming soon.
                   </p>
                   <div className={`mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 ${accent ? 'border-white/25' : 'border-night/15'}`}>
                     <Placeholder dark={accent}>Client</Placeholder>

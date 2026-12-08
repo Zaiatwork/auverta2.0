@@ -4,6 +4,7 @@ import { RevealSection } from '@/src/components/lp/RevealSection'
 import { ParallaxImage } from '@/src/components/lp/ParallaxImage'
 import { Placeholder } from '@/src/components/lp/Placeholder'
 import { CaseCards } from '@/src/components/lp/CaseCards'
+import FaqSection from '@/src/components/sections/FaqSection'
 import { SkillTicker } from './SkillTicker'
 import FlowTunnelSection from '@/src/components/sections/FlowTunnelSection'
 import CtaSection from '@/src/components/sections/CtaSection'
@@ -13,7 +14,7 @@ const LABEL = 'font-mono text-[11px] uppercase tracking-[0.18em] text-night/60'
 
 // One Super Power page: home-style hero, skill ticker, what we do, case studies, client quote, then the home Flow and CTA.
 export function PowerPage({ offer: o }: { offer: Offer }) {
-  const skills = o.includes.map((i) => i.title)
+  const skills = o.ticker ?? o.includes.map((i) => i.title)
   return (
     <>
       <PowerHero offer={o} />
@@ -60,7 +61,8 @@ export function PowerPage({ offer: o }: { offer: Offer }) {
         </div>
       </RevealSection>
 
-      <FlowTunnelSection nextHref="#cta" />
+      <FlowTunnelSection nextHref={o.faqTitle ? '#faq' : '#cta'} steps={o.flow} />
+      {o.faqTitle && <FaqSection items={o.faq} title={o.faqTitle} />}
       <CtaSection />
     </>
   )

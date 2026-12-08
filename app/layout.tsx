@@ -34,23 +34,23 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Auverta | Brand, web and growth studio',
+    default: 'Auverta Studio | Bold brands, websites and buzz',
     template: '%s | Auverta Studio',
   },
   description:
-    'We turn ambitious businesses into brands people feel, remember, and choose. Brand strategy, visual identity, websites, and creative marketing under one roof.',
+    'A small studio with big ideas. We create brands, websites, AI content and marketing that people remember, and help them get found on Google.',
   openGraph: {
-    title: 'Auverta | Brand, web and growth studio',
+    title: 'Auverta Studio | Bold brands, websites and buzz',
     description:
-      'We turn ambitious businesses into brands people feel, remember, and choose.',
+    'A small studio with big ideas. We create brands, websites, AI content and marketing that people remember, and help them get found on Google.',
     siteName: 'Auverta Studio',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Auverta | Brand, web and growth studio',
+    title: 'Auverta Studio | Bold brands, websites and buzz',
     description:
-      'We turn ambitious businesses into brands people feel, remember, and choose.',
+    'A small studio with big ideas. We create brands, websites, AI content and marketing that people remember, and help them get found on Google.',
   },
 }
 

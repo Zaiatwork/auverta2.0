@@ -5,9 +5,18 @@ import { WordReveal } from '@/src/components/ui/WordReveal'
 import { useWordReveal } from '@/src/hooks/useWordReveal'
 import { ensureGsap, gsap, prefersReducedMotion } from '@/src/lib/motion'
 import { Placeholder } from '@/src/components/lp/Placeholder'
-import { HOME_FAQ as FAQ_ITEMS } from '@/content/faq'
+import { HOME_FAQ, HOME_FAQ_TITLE, FAQ_ACCENT_LINE } from '@/content/faq'
+import type { Faq } from '@/types/content'
 
-export default function FaqSection() {
+// One FAQ design for every page. Each page passes its own questions and first heading line (words in content/).
+export default function FaqSection({
+  items = HOME_FAQ,
+  title = HOME_FAQ_TITLE,
+}: {
+  items?: (Faq & { draft?: boolean })[]
+  title?: string
+}) {
+  const FAQ_ITEMS = items
   const sectionRef = useRef<HTMLElement>(null)
   const answerRefs = useRef<(HTMLDivElement | null)[]>([])
   const [openIndex, setOpenIndex] = useState<number>(0)
@@ -50,11 +59,11 @@ export default function FaqSection() {
           <div data-auva-keepout data-tour-target="faq-title">
             <WordReveal
               as="h2"
-              ariaLabel="Curious? We like that."
+              ariaLabel={`${title} ${FAQ_ACCENT_LINE[0]} ${FAQ_ACCENT_LINE[1].replace(/[()]/g, '')}`}
               className="text-[clamp(44px,6vw,88px)] text-night"
               lines={[
-                { segments: [{ text: 'Curious?' }] },
-                { segments: [{ text: 'We (like) that.', className: 'text-violet' }] },
+                { segments: [{ text: title }] },
+                { segments: [{ text: FAQ_ACCENT_LINE[0] }, { text: FAQ_ACCENT_LINE[1], className: 'text-violet' }] },
               ]}
             />
           </div>

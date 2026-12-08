@@ -24,7 +24,7 @@ export default function HomePage() {
         <PortfolioSection />
         <FlowTunnelSection />
         <FaqSection />
-        <CtaSection />
+        <CtaSection home />
       </main>
       <FooterSection />
       <CallAuvaTour />

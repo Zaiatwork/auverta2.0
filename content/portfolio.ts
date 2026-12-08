@@ -9,7 +9,7 @@ const PENDING_OUTCOME = 'Outcome metric pending (placeholder)'
 export const PORTFOLIO_DISCIPLINES = ['All', 'Brand', 'Web', 'AI Content', 'Growth & SEO'] as const
 export type PortfolioDiscipline = (typeof PORTFOLIO_DISCIPLINES)[number]
 
-export const PORTFOLIO_FLAG = 'Draft projects. Verified case studies coming'
+export const PORTFOLIO_FLAG ='Draft projects. Verified case studies coming'
 
 export const PORTFOLIO_ITEMS: WorkGalleryItem[] = [
   { id: 'matera-contemporary', index: '01', title: 'Matera Contemporary', discipline: 'Brand', year: '2026', image: `${BASE}/images/branding.webp`, deliverables: ['Brand Identity', 'Design System', 'Art Direction'] },
