@@ -32,8 +32,11 @@ export default async function ServicePage({ params }: Props) {
   // Services without written content yet keep the flagged stub
   if (!o) return <ServicePlaceholder title={s.title} />
   return (
-    <PageShell>
-      <PowerPage offer={o} />
-    </PageShell>
+    // `vibe` scope (globals.css): same outlined tags and press-down pink buttons as the home page
+    <div className="vibe">
+      <PageShell>
+        <PowerPage offer={o} />
+      </PageShell>
+    </div>
   )
 }

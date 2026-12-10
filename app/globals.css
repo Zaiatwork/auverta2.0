@@ -40,7 +40,8 @@
   --font-display: var(--font-bricolage), 'Arial Black', sans-serif;
   --font-condensed: var(--font-condensed), Impact, 'Arial Narrow', sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  /* No monospace font on this site (reads as AI/dev template). `font-mono` labels render in brand Inter. */
+  --font-mono: var(--font-inter), system-ui, sans-serif;
 }
 
 html {
@@ -56,6 +57,92 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Footer curtain: the page lifts off a footer pinned underneath. Only where the footer fits one screen,
+   otherwise a taller footer would hide its top behind the page. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  main:has(+ .site-footer) {
+    position: relative;
+    z-index: 1;
+    overflow: clip;
+    background-color: var(--paper);
+    border-radius: 0 0 40px 40px;
+    box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--night) 60%, transparent);
+  }
+
+  main + .site-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 0;
+  }
+}
+
+/* /lab/vibe experiment only (wrapper class `vibe`): small eyebrows become outlined tags,
+   pink buttons get a sticker-style hard shadow and press down on click. */
+.vibe main p.font-mono.uppercase {
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+/* portfolio captions sit tight under the cards, a pill there would collide */
+.vibe #portfolio p.font-mono.uppercase {
+  border: 0;
+  padding: 0;
+}
+
+/* eyebrows built as flex rows keep their gap */
+.vibe main p.flex.font-mono.uppercase {
+  display: inline-flex;
+}
+
+.vibe a.bg-pink {
+  border: 2px solid var(--night);
+  box-shadow: 4px 4px 0 var(--night);
+  transition: translate 0.18s ease-out, box-shadow 0.18s ease-out, scale 0.3s ease-out;
+}
+
+.vibe a.bg-pink:hover {
+  translate: -2px -2px;
+  box-shadow: 6px 6px 0 var(--night);
+}
+
+.vibe a.bg-pink:active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 var(--night);
+}
+
+/* /noai pass on the lab page: no glow halos, no glass, no soft shadows, no hover zoom
+   or sliding arrows. Hard offset shadows match the stickers instead. */
+.vibe section[class*="radial-gradient"] {
+  background-image: none;
+}
+
+.vibe .auverta-card-shadow,
+.vibe [class*="shadow-[0_18px"] {
+  border-color: var(--night);
+  box-shadow: 4px 4px 0 var(--night);
+}
+
+.vibe [class*="backdrop-blur"] {
+  backdrop-filter: none;
+}
+
+.vibe header .bg-paper\/85,
+.vibe header .bg-white\/80 {
+  background-color: var(--paper);
+}
+
+.vibe header .bg-night\/90 {
+  background-color: var(--night);
+}
+
+.vibe [class*="group-hover:translate-x"],
+.vibe [class*="hover:scale"] {
+  translate: none;
+  scale: none;
 }
 
 ::selection {

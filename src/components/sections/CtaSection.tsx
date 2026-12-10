@@ -3,9 +3,9 @@
 import { useRef } from 'react'
 import { WordReveal } from '@/src/components/ui/WordReveal'
 import { ConnectButton } from '@/src/components/ui/ConnectButton'
+import { ShowcaseReel } from '@/src/components/ui/ShowcaseReel'
 import { ContactDialog, openContact } from '@/src/components/contact/ContactDialog'
 import { useWordReveal } from '@/src/hooks/useWordReveal'
-import { SITE } from '@/content/site'
 
 // home: the home page's Contact words; service pages keep the "follow it" invitation.
 export default function CtaSection({ home = false }: { home?: boolean }) {
@@ -18,10 +18,11 @@ export default function CtaSection({ home = false }: { home?: boolean }) {
     <section
       id="cta"
       ref={sectionRef}
-      className="bg-paper px-[clamp(20px,5vw,72px)] py-[clamp(52px,6.5vw,88px)] text-night"
+      className="bg-paper pt-[clamp(24px,3vw,44px)] pb-[clamp(32px,4vw,56px)] text-night"
     >
-      <div className="mx-auto grid max-w-[1280px] items-end gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
-        <div data-auva-keepout>
+      {/* Same 0.85/1.15 grid as the FAQ above, so the copy row continues its right column and rule */}
+      <div className="mx-auto grid max-w-[1280px] gap-y-8 px-[clamp(20px,5vw,72px)] box-content lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16 lg:gap-y-10">
+        <div data-auva-keepout className="lg:col-span-2">
           {home ? (
             <WordReveal
               as="h2"
@@ -50,7 +51,7 @@ export default function CtaSection({ home = false }: { home?: boolean }) {
           )}
         </div>
 
-        <div className="flex flex-col items-start lg:items-end lg:text-right">
+        <div className="flex flex-col items-start gap-8 border-t border-night/15 pt-8 md:flex-row md:items-center md:justify-between lg:col-start-2">
           <p data-body-reveal className="max-w-[36ch] text-lg leading-[1.6] text-night/75">
             {home ? (
               <>
@@ -61,7 +62,7 @@ export default function CtaSection({ home = false }: { home?: boolean }) {
               <>A big idea. A little question. A &lsquo;what if&rsquo;. We&apos;d love to hear it.</>
             )}
           </p>
-          <div data-body-reveal className="mt-8">
+          <div data-body-reveal className="shrink-0">
             <ConnectButton
               href="#contact"
               onClick={(e) => {
@@ -72,28 +73,11 @@ export default function CtaSection({ home = false }: { home?: boolean }) {
               data-tour-target="cta-button"
             />
           </div>
-          {home && (
-            <div data-body-reveal className="mt-8 space-y-1 text-sm text-night/70">
-              <p>
-                Prefer the old-school way? Say hi at{' '}
-                <a href={`mailto:${SITE.email}`} className="underline underline-offset-4 hover:text-violet">
-                  {SITE.email}
-                </a>
-              </p>
-              <p>
-                Come hang out with us:{' '}
-                {SITE.social.map((s, i) => (
-                  <span key={s.href}>
-                    {i > 0 && ' · '}
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-violet">
-                      {s.label}
-                    </a>
-                  </span>
-                ))}
-              </p>
-            </div>
-          )}
         </div>
+      </div>
+
+      <div data-body-reveal>
+        <ShowcaseReel className="mt-[clamp(40px,5vw,72px)] py-2 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]" />
       </div>
 
       <ContactDialog dialogRef={dialogRef} />

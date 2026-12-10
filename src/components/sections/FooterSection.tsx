@@ -8,53 +8,6 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { SITE } from '@/content/site'
 import { prefersReducedMotion, scrollToTarget } from '@/src/lib/motion'
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
-
-const REEL_CARDS = [
-  {
-    id: '01',
-    title: 'Brand Identity',
-    tag: 'Branding',
-    href: '/services/branding-identity',
-    image: '/images/branding.webp',
-  },
-  {
-    id: '02',
-    title: 'Flagship Web',
-    tag: 'Engineering',
-    href: '/services/web-design-development',
-    image: '/images/super-power/web.webp',
-  },
-  {
-    id: '03',
-    title: 'Discovery & Flow',
-    tag: 'Our Flow',
-    href: '#flow',
-    image: '/images/flow/strategy.webp',
-  },
-  {
-    id: '04',
-    title: 'AI Visual Systems',
-    tag: 'Content Lab',
-    href: '/services/ai-content',
-    image: '/images/super-power/ai-content.webp',
-  },
-  {
-    id: '05',
-    title: 'Motion Craft',
-    tag: 'Super Powers',
-    href: '#super-powers',
-    image: '/images/workflow/framer-card.jpg',
-  },
-  {
-    id: '06',
-    title: 'Growth Campaigns',
-    tag: 'Marketing',
-    href: '/services/digital-marketing',
-    image: '/images/super-power/digital-marketing.webp',
-  },
-]
-
 // Footer column title and button per Super Power (Auverta Website Copy, section 9).
 const COLUMN_COPY: Record<string, { title: string; cta: string }> = {
   'branding-identity': { title: 'Branding', cta: 'Start a branding project' },
@@ -156,6 +109,7 @@ export default function FooterSection() {
   const wordmarkBandRef = useRef<HTMLDivElement>(null)
   const wordmarkWrapRef = useRef<HTMLDivElement>(null)
   const wordmarkTextRef = useRef<HTMLSpanElement>(null)
+  const wordmarkSquashRef = useRef<HTMLDivElement>(null)
   const [reduceMotion, setReduceMotion] = useState(false)
   const [studioClock, setStudioClock] = useState('')
 
@@ -190,16 +144,20 @@ export default function FooterSection() {
     const text = wordmarkTextRef.current
     if (!wrap || !text) return
 
+    const squash = wordmarkSquashRef.current
     let rafId = 0
     let lastWidth = 0
+    let lastHeight = 0
     let disposed = false
 
     const fit = (force = false) => {
       if (disposed) return
       const targetWidth = wrap.clientWidth
+      const targetHeight = wrap.clientHeight
       if (!targetWidth) return
-      if (!force && Math.abs(targetWidth - lastWidth) < 0.5) return
+      if (!force && Math.abs(targetWidth - lastWidth) < 0.5 && Math.abs(targetHeight - lastHeight) < 0.5) return
       lastWidth = targetWidth
+      lastHeight = targetHeight
 
       const prevSize = text.style.fontSize
       text.style.fontSize = '100px'
@@ -212,6 +170,10 @@ export default function FooterSection() {
       if (measuredWidth > 0) {
         const nextSize = (targetWidth / measuredWidth) * 100
         text.style.fontSize = `${nextSize}px`
+        // Squash further when the band is shorter than the glyphs at full stretch (0.82 line-height x 0.88 max scaleY), so the footer fits one screen
+        if (squash && targetHeight) {
+          squash.style.transform = `scaleY(${Math.min(1, targetHeight / (nextSize * 0.82 * 0.88))})`
+        }
       } else {
         text.style.fontSize = prevSize
       }
@@ -237,13 +199,31 @@ export default function FooterSection() {
     }
   }, [])
 
-  const { scrollYProgress } = useScroll({
+  // Curtain screens (same media query as globals.css) pin the footer, so the band never moves:
+  // there the stretch follows the page lifting off instead.
+  const mainRef = useRef<HTMLElement | null>(null)
+  const [curtain, setCurtain] = useState(false)
+  useLayoutEffect(() => {
+    const prev = wordmarkBandRef.current?.closest('footer')?.previousElementSibling
+    mainRef.current = prev instanceof HTMLElement && prev.tagName === 'MAIN' ? prev : null
+    const mq = window.matchMedia('(min-width: 1024px) and (min-height: 600px)')
+    const sync = () => setCurtain(mq.matches && !!mainRef.current)
+    queueMicrotask(sync)
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  const { scrollYProgress: bandProgress } = useScroll({
     target: wordmarkBandRef,
     offset: ['start end', 'end end'],
   })
+  const { scrollYProgress: liftProgress } = useScroll({
+    target: mainRef,
+    offset: ['end end', 'end start'],
+  })
 
   // Blocky horizontal stance at rest (0.54) stretching smoothly up to crisp condensed monument (0.88) at scroll bottom
-  const scaleY = useTransform(scrollYProgress, [0, 0.35, 1], [0.54, 0.72, 0.88])
+  const scaleY = useTransform(curtain ? liftProgress : bandProgress, [0, 0.35, 1], [0.54, 0.72, 0.88])
 
   const isHome = usePathname() === '/'
   // Hash links scroll on the home page and navigate there from other pages
@@ -255,47 +235,14 @@ export default function FooterSection() {
   }
 
   return (
+    // site-footer: curtain reveal in globals.css (page lifts off this footer on large screens)
     <footer
       data-surface="dark"
-      className="relative border-t border-white/10 bg-night text-paper"
+      className="site-footer relative bg-night text-paper lg:flex lg:min-h-svh lg:flex-col"
       style={{ overflowX: 'clip' }}
     >
-      {/* 1. Clean Horizontal Scrolling Showcase Reel */}
-      <div
-        className="auverta-marquee-wrap overflow-hidden pt-[clamp(44px,5.5vw,72px)] pb-6"
-        aria-label="Recent studio showcase strip"
-      >
-        <div className="auverta-marquee-track items-stretch gap-5 pl-5">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex shrink-0 items-stretch gap-5" aria-hidden={dup === 1}>
-              {REEL_CARDS.map((card) => (
-                <Link
-                  key={`${dup}-${card.id}`}
-                  href={hrefFor(card.href)}
-                  tabIndex={dup === 1 ? -1 : undefined}
-                  onClick={(e) => handleSmoothAnchor(e, card.href)}
-                  title={`${card.title} — ${card.tag}`}
-                  className="group relative block w-[210px] shrink-0 overflow-hidden rounded-[6px] border border-white/10 bg-night transition-all duration-300 hover:-translate-y-1 hover:border-white/30 sm:w-[240px] md:w-[260px]"
-                >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`${BASE}${card.image}`}
-                      alt={dup === 0 ? card.title : ''}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 2. Social Reveal Links (hover.dev/components/links#reveal-links style) + Concise Studio Links */}
-      <div className="mx-auto max-w-[1440px] px-[clamp(20px,4vw,56px)] pt-12 pb-6">
+      {/* 1. Social Reveal Links (hover.dev/components/links#reveal-links style) + Concise Studio Links */}
+      <div className="mx-auto w-full max-w-[1440px] px-[clamp(20px,4vw,56px)] pt-[clamp(32px,4vw,56px)] pb-6">
         <div className="grid items-end gap-10 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-paper/50">
@@ -314,7 +261,7 @@ export default function FooterSection() {
             </ul>
           </div>
 
-          <div className="flex flex-col items-start gap-6 lg:items-end lg:text-right">
+          <div className="flex flex-col items-start gap-4 lg:items-end lg:text-right">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper/55">
                 Start a conversation
@@ -361,10 +308,10 @@ export default function FooterSection() {
       </div>
 
       {/* 3. Every service, its landing page and its case studies */}
-      <nav aria-label="Super Powers" className="mx-auto max-w-[1440px] px-[clamp(20px,4vw,56px)] pb-6">
-        <ul className="grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-2 lg:grid-cols-5">
+      <nav aria-label="Super Powers" className="mx-auto w-full max-w-[1440px] px-[clamp(20px,4vw,56px)] pb-4">
+        <ul className="grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-2 lg:grid-cols-5">
           {OFFERS.map((o) => (
-            <li key={o.slug} className="flex flex-col gap-1.5 text-sm">
+            <li key={o.slug} className="flex flex-col gap-1 text-sm">
               <Link href={serviceHref(o.slug)} className="font-display text-base font-extrabold tracking-[-0.02em] text-paper transition-colors hover:text-lime">
                 {COLUMN_COPY[o.slug]?.title ?? o.title}
               </Link>
@@ -386,9 +333,14 @@ export default function FooterSection() {
         ref={wordmarkBandRef}
         aria-hidden="true"
         // overflow-y clip: the 0.82 line-height glyph box otherwise hangs past the page end (white strip under footer)
-        className="relative px-[clamp(8px,1.2vw,20px)] pt-[clamp(16px,2.5vw,32px)] pb-3 [overflow-y:clip]"
+        // flex-1 on desktop: the band takes whatever height is left so the whole footer fits one screen
+        className="relative min-h-[calc(22vw+28px)] [overflow-y:clip] lg:min-h-[120px] lg:flex-1"
       >
-        <div ref={wordmarkWrapRef} className="w-full overflow-visible select-none">
+        <div
+          ref={wordmarkWrapRef}
+          className="absolute inset-x-[clamp(8px,1.2vw,20px)] top-[clamp(12px,2vw,24px)] bottom-3 flex items-end overflow-visible select-none"
+        >
+          <div ref={wordmarkSquashRef} className="w-full origin-bottom">
           <motion.span
             ref={wordmarkTextRef}
             style={{
@@ -399,6 +351,7 @@ export default function FooterSection() {
           >
             Auverta
           </motion.span>
+          </div>
         </div>
       </div>
 

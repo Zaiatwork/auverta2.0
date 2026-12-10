@@ -13,6 +13,8 @@ export interface ContactSheetProps {
   count?: number
   speed?: number
   rush?: number
+  /** Camera fly-through: cards scattered in 3D rush past the camera. Ignores rush, size, edgeFade; blankArea keeps a clear circle in the centre. */
+  perspective?: boolean
   spiral?: number
   blankArea?: number
   size?: number

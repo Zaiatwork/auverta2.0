@@ -64,6 +64,7 @@ const ContactSheet = forwardRef<ContactSheetHandle, ContactSheetProps>(function 
     count = 18,
     speed = 0.1,
     rush = 0.35,
+    perspective = false,
     spiral = 0,
     blankArea = 0.2,
     size = 0.17,
@@ -100,6 +101,7 @@ const ContactSheet = forwardRef<ContactSheetHandle, ContactSheetProps>(function 
     count,
     speed,
     rush,
+    perspective,
     spiral,
     blankArea,
     size,
@@ -153,6 +155,7 @@ const ContactSheet = forwardRef<ContactSheetHandle, ContactSheetProps>(function 
     cfgRef.current.count = Math.min(MAX_CONTACT_COUNT, Math.max(1, count))
     cfgRef.current.speed = speed
     cfgRef.current.rush = rush
+    cfgRef.current.perspective = perspective
     cfgRef.current.spiral = spiral
     cfgRef.current.blankArea = blankArea
     cfgRef.current.size = size
@@ -185,6 +188,7 @@ const ContactSheet = forwardRef<ContactSheetHandle, ContactSheetProps>(function 
     count,
     speed,
     rush,
+    perspective,
     spiral,
     blankArea,
     size,

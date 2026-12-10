@@ -51,7 +51,7 @@ export default function FaqSection({
     <section
       id="faq"
       ref={sectionRef}
-      className="bg-paper px-[clamp(20px,5vw,72px)] py-[clamp(52px,6.5vw,88px)] text-night"
+      className="bg-paper px-[clamp(20px,5vw,72px)] pt-[clamp(52px,6.5vw,88px)] pb-[clamp(24px,3vw,40px)] text-night"
     >
       <div className="mx-auto grid max-w-[1280px] gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         {/* Left: Eyebrow and title */}

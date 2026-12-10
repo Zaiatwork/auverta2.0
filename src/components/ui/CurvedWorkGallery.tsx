@@ -750,7 +750,7 @@ export default function CurvedWorkGallery({
         className="relative h-[460px] w-full touch-pan-y overflow-hidden bg-paper focus-visible:outline-2 focus-visible:outline-violet sm:h-[540px]"
         style={STAGE_FADE}
       >
-        {/* Tilted JetBrains Mono card index labels anchored to curved card top edges */}
+        {/* Tilted card index labels anchored to curved card top edges */}
         {deckItems.map((item, i) => (
           <div
             key={`${item.id}-${i}`}

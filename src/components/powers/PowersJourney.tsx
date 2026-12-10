@@ -58,7 +58,7 @@ const SUPER_POWERS: SuperPowerSpec[] = [
     title: 'Branding & Identity',
     subtitle: 'Your brand’s face, voice and vibe.',
     body: 'We figure out who you really are, then give you a look and a personality nobody can mistake for anyone else. Logo, colours, fonts, the whole outfit.',
-    image: `${BASE}/images/super-power/creative.webp`,
+    image: `${BASE}/images/super-power/card-creative.webp`,
     accent: '#5a1cff',
     href: '/services/branding-identity',
     cta: 'Meet your brand',
@@ -69,7 +69,7 @@ const SUPER_POWERS: SuperPowerSpec[] = [
     title: 'Web Design & Development',
     subtitle: 'A website that looks great and works like a dream.',
     body: 'Fast, friendly and built to turn curious visitors into happy customers. No clunky bits. No waiting around.',
-    image: `${BASE}/images/super-power/web.webp`,
+    image: `${BASE}/images/super-power/card-web.webp`,
     accent: '#ff3fa4',
     href: '/services/web-design-development',
     cta: 'See the websites',
@@ -80,7 +80,7 @@ const SUPER_POWERS: SuperPowerSpec[] = [
     title: 'AI Content Creation',
     subtitle: 'Eye-catching pictures and videos, minus the photo shoot.',
     body: 'We use clever AI tools and a lot of human taste to make images and little movies that make your campaigns pop.',
-    image: `${BASE}/images/super-power/ai-content.webp`,
+    image: `${BASE}/images/super-power/card-ai-content.webp`,
     accent: '#baff00',
     href: '/services/ai-content',
     cta: 'Watch the magic',
@@ -91,7 +91,7 @@ const SUPER_POWERS: SuperPowerSpec[] = [
     title: 'Digital Marketing',
     subtitle: 'Get your brand in front of the right people.',
     body: 'Ads, posts and launch plans that get the right crowd talking about you, and clicking on you.',
-    image: `${BASE}/images/super-power/digital-marketing.webp`,
+    image: `${BASE}/images/super-power/card-digital-marketing.webp`,
     accent: '#facce5',
     href: '/services/digital-marketing',
     cta: 'Get noticed',
@@ -102,7 +102,7 @@ const SUPER_POWERS: SuperPowerSpec[] = [
     title: 'SEO',
     subtitle: 'Be the first thing people find.',
     body: 'When someone searches for what you do, we help your website show up at the top of Google. We tidy the behind-the-scenes bits so it keeps working while you sleep.',
-    image: `${BASE}/images/super-power/seo.webp`,
+    image: `${BASE}/images/super-power/card-seo.webp`,
     accent: '#130d2a',
     href: '/services/seo',
     cta: 'Climb the list',
@@ -317,7 +317,7 @@ export default function PowersJourney() {
 
   const scenes: ScrollPortalScene[] = useMemo(
     () =>
-      SUPER_POWERS.map((sp, idx) => {
+      SUPER_POWERS.map((sp) => {
         const isLightTint = sp.accent === '#baff00' || sp.accent === '#facce5'
         const borderTint = isLightTint ? 'rgba(19, 13, 42, 0.18)' : `${sp.accent}40`
 
@@ -326,13 +326,13 @@ export default function PowersJourney() {
           label: sp.title,
           accent: borderTint,
           radius: 14,
-          background:
-            'linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(250, 249, 252, 0.36) 55%, rgba(238, 235, 246, 0.48) 100%)',
+          // Artwork fills the card; wide banners crop from the sides and keep their centred subject
+          background: `var(--night) url("${sp.image}") center / cover no-repeat`,
           content: (
-            <div className="relative flex h-full w-full flex-col justify-between p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-[2px] md:p-9">
-              {/* Top row: quiet typographic index + active-only corner artwork preview */}
+            // Night fade top and bottom keeps the white text readable on light and dark artwork
+            <div className="relative flex h-full w-full flex-col justify-between bg-[linear-gradient(to_bottom,rgba(19,13,42,0.45)_0%,transparent_28%,transparent_45%,rgba(19,13,42,0.85)_100%)] p-5 md:p-9">
               <div className="relative z-10 flex items-start justify-between gap-4">
-                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.16em] text-night/55 tabular-nums">
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.16em] text-paper/80 tabular-nums">
                   <span className="shrink-0 whitespace-nowrap">{sp.indexLabel}</span>
                   <span
                     aria-hidden="true"
@@ -344,37 +344,25 @@ export default function PowersJourney() {
                     Super Power
                   </span>
                 </div>
-
-                {/* Compact preview card in top-right that reveals cleanly on active front frame without occluding inner tunnel frames */}
-                <div className="pointer-events-none hidden shrink-0 overflow-hidden rounded-xl border border-night/12 bg-paper/90 opacity-0 shadow-[0_14px_34px_rgba(19,13,42,0.12)] transition-all duration-500 group-data-[portal-active=true]:opacity-100 sm:block sm:h-20 sm:w-32 md:h-24 md:w-36">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={sp.image}
-                    alt={sp.title}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
               </div>
 
               {/* Bottom row: nested frame title always visible at bottom-left like reference tunnel; subtitle & CTA reveal on active frame */}
               <div className="relative z-10 flex flex-col items-start justify-between gap-3 md:flex-row md:items-end md:gap-4">
                 <div className="max-w-[520px]">
-                  <h3 className="font-display text-[clamp(22px,3.4vw,48px)] font-extrabold leading-[0.98] tracking-[-0.035em] text-night">
+                  <h3 className="font-display text-[clamp(22px,3.4vw,48px)] font-extrabold leading-[0.98] tracking-[-0.035em] text-paper">
                     {sp.title}
                   </h3>
-                  <p className="mt-1.5 max-w-[44ch] text-xs leading-relaxed text-night/70 opacity-0 transition-opacity duration-300 group-data-[portal-active=true]:opacity-100 md:text-sm">
+                  <p className="mt-1.5 max-w-[44ch] text-xs leading-relaxed text-paper/85 opacity-0 transition-opacity duration-300 group-data-[portal-active=true]:opacity-100 md:text-sm">
                     {sp.subtitle}
                   </p>
-                  <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-night/60 opacity-0 transition-opacity duration-300 group-data-[portal-active=true]:opacity-100 md:text-sm">
+                  <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-paper/75 opacity-0 transition-opacity duration-300 group-data-[portal-active=true]:opacity-100 md:text-sm">
                     {sp.body}
                   </p>
                 </div>
                 {/* Only the front (active) frame takes pointer events, so this opens the card's own Super Power page */}
                 <Link
                   href={sp.href}
-                  className="group/cta inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full max-md:rounded-[11px] bg-night px-5 font-mono text-[11px] uppercase tracking-[0.16em] text-white opacity-0 transition-[opacity,background-color] duration-300 hover:bg-violet group-data-[portal-active=true]:opacity-100"
+                  className="group/cta inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full max-md:rounded-[11px] bg-lime px-5 font-mono text-[11px] uppercase tracking-[0.16em] text-night opacity-0 transition-[opacity,background-color] duration-300 hover:bg-paper group-data-[portal-active=true]:opacity-100"
                 >
                   {sp.cta} <span aria-hidden className="transition-transform group-hover/cta:translate-x-1">&rarr;</span>
                 </Link>
@@ -848,6 +836,22 @@ export default function PowersJourney() {
         },
       })
 
+      // Opening title grows from small to full size while the section scrolls up into view.
+      // Scales the inner block so it never fights the timeline's own zoom on centerText.
+      const titleBlock = centerText.firstElementChild
+      if (titleBlock) {
+        gsap.fromTo(
+          titleBlock,
+          { scale: 0.5, opacity: 0.2 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: JOURNEY.scrub },
+          },
+        )
+      }
+
       prevScrollScreens = st.progress * totalScreens
       tlRef.current = tl
       stRef.current = st
@@ -1051,10 +1055,13 @@ export default function PowersJourney() {
             items={CONTACT_ITEMS}
             // Opening = lab concept A fly-out on the light paper background (owner asked for white, 2026-12-07).
             count={isCompact ? 12 : 18}
-            speed={0.1}
+            // Camera fly-through: speed 0.83 = ~4.8s per card from far to past the camera
+            perspective
+            speed={0.83}
             rush={0.4}
             spiral={0}
-            blankArea={0.22}
+            // Clear circle behind the centre title (fraction of the half-diagonal); phones need more
+            blankArea={isCompact ? 0.55 : 0.42}
             size={0.16}
             sizeVariance={0.3}
             aspect={0.8}

@@ -20,10 +20,10 @@ const WATCHED = ['#hero', '#about', ...NAV_LINKS.map((l) => l.href)]
 const TUCK_AFTER = 0.6 // viewport heights scrolled before the pill hides on scroll-down
 
 const PILL_LINK_CLASS =
-  'relative z-10 inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-night/70 transition-colors duration-200 hover:text-night aria-[current=true]:text-night'
+  'relative z-10 inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors duration-200 text-paper hover:bg-lime hover:text-night aria-[current=true]:text-night'
 
 const MENU_BUTTON_CLASS =
-  'inline-flex min-h-[40px] min-w-[44px] items-center justify-center rounded-full border border-night/15 bg-white/80 px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-night lg:hidden'
+  'inline-flex min-h-[40px] min-w-[44px] items-center justify-center rounded-full border px-4 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors duration-300 lg:hidden border-white/20 bg-white/10 text-paper'
 
 export default function Header() {
   const headerRef = useRef<HTMLElement>(null)
@@ -166,7 +166,9 @@ export default function Header() {
             pillHidden ? '-translate-y-[140%] opacity-0' : 'translate-y-0 opacity-100'
           }`}
         >
-          <div className="relative flex h-14 items-center justify-between gap-3 overflow-hidden rounded-full border border-night/10 bg-paper/85 pl-5 pr-2 auverta-card-shadow backdrop-blur-xl">
+          <div
+            className={`relative flex h-14 items-center justify-between gap-3 overflow-hidden rounded-full border pl-5 pr-2 auverta-card-shadow backdrop-blur-xl transition-colors duration-300 border-white/10 bg-night/90`}
+          >
             <Link
               href={hrefFor('#hero')}
               onClick={(e) => handleAnchor(e, '#hero')}
@@ -174,7 +176,7 @@ export default function Header() {
               data-header-logo-target
               className="inline-flex min-h-[40px] shrink-0 items-center transition-opacity duration-200 hover:opacity-85"
             >
-              <Logo size="sm" markColor="var(--night)" textColor="var(--night)" />
+              <Logo size="sm" markColor="var(--lime)" textColor="var(--paper)" />
             </Link>
 
             <nav aria-label="Primary navigation" className="relative hidden items-center lg:flex">
@@ -201,7 +203,7 @@ export default function Header() {
 
             <div className="flex shrink-0 items-center gap-2">
               <div className="hidden lg:block">
-                <ConnectButton href={hrefFor('#cta')} onClick={(e) => handleAnchor(e, '#cta')} size="sm">
+                <ConnectButton href={hrefFor('#cta')} onClick={(e) => handleAnchor(e, '#cta')} size="sm" variant="dark">
                   Connect
                 </ConnectButton>
               </div>
@@ -218,7 +220,7 @@ export default function Header() {
             </div>
 
             {/* Whole-page scroll progress */}
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 bottom-0 h-[2px] overflow-hidden rounded-full bg-night/8">
+            <span aria-hidden="true" className={`pointer-events-none absolute inset-x-6 bottom-0 h-[2px] overflow-hidden rounded-full bg-white/10`}>
               <span ref={progressRef} style={{ transform: 'scaleX(0)' }} className="block h-full w-full origin-left bg-violet" />
             </span>
           </div>

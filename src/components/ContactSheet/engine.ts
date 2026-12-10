@@ -2,10 +2,18 @@ import type { ContactSheetItem } from './types'
 
 export const MAX_CONTACT_COUNT = 96
 
+// Perspective mode camera
+const PERSP_NEAR = 60
+const PERSP_FAR = 1600
+const PERSP_FOCAL = 300
+/** world x/y as a fraction of the screen, ±1.2 like the demo */
+const worldSpread = () => (Math.random() * 2 - 1) * 1.2
+
 export interface EngineConfig {
   count: number
   speed: number
   rush: number
+  perspective: boolean
   spiral: number
   blankArea: number
   size: number
@@ -42,6 +50,9 @@ export interface PhotoSlot {
   angle: number
   sizeSeed: number
   rollSeed: number
+  /** perspective mode world position, re-rolled each time the card restarts far away */
+  wx: number
+  wy: number
   itemIndex: number
   catchProgress: number
   openProgress: number
@@ -181,7 +192,7 @@ export function createDefaultPortraitItems(): ContactSheetItem[] {
 
       // Darkroom contact-sheet edge ticks & frame index
       g.fillStyle = 'rgba(255,255,255,0.7)'
-      g.font = '600 16px monospace'
+      g.font = '600 16px system-ui, sans-serif'
       g.fillText(`AV-${String(idx + 1).padStart(2, '0')}A`, 24, 34)
       g.fillRect(24, h - 28, 36, 3)
     }
@@ -334,6 +345,8 @@ export function createEngineState(
       angle: evenAngle + jitter,
       sizeSeed: unitHash(i + 131) * 2 - 1,
       rollSeed: unitHash(i + 241) * 2 - 1,
+      wx: (unitHash(i + 307) * 2 - 1) * 1.2,
+      wy: (unitHash(i + 419) * 2 - 1) * 1.2,
       itemIndex: entries.length > 0 ? i % entries.length : 0,
       catchProgress: 0,
       openProgress: 0,
@@ -527,6 +540,8 @@ export function stepAndDraw(
       if (itemCount > 0) {
         while (slot.t >= 1) {
           slot.t -= 1
+          slot.wx = worldSpread()
+          slot.wy = worldSpread()
           slot.itemIndex = state.globalItemCursor % itemCount
           state.globalItemCursor = (state.globalItemCursor + 1) % itemCount
         }
@@ -546,30 +561,47 @@ export function stepAndDraw(
     if (Math.abs(slot.catchProgress - targetCatch) < 0.002) slot.catchProgress = targetCatch
 
     const t = slot.t
-    const denom = 1 - 0.8 * rush * t
-    const sCurve = denom > 1e-4 ? (t / denom) * (1 - 0.8 * rush) : t
-    const r = r0 + (halfDiag - r0) * sCurve
     const theta = slot.angle + cfg.spiral * t * Math.PI + state.dragRotation
+    let baseCx: number
+    let baseCy: number
+    let baseH: number
+    let baseW: number
+    let edgeAlpha = 1
+    if (cfg.perspective) {
+      // Camera fly-through: world x/y, depth z falls linearly, project with FOCAL / z
+      const z = PERSP_FAR - t * (PERSP_FAR - PERSP_NEAR)
+      const s = PERSP_FOCAL / z
+      baseCx = centerX + slot.wx * W * s
+      baseCy = centerY + slot.wy * H * s
+      baseW = (W >= 768 ? 190 : 150) * s
+      baseH = baseW / clamp(cfg.aspect, 0.25, 2.5)
+      // Keep the centre clear: a card stays hidden while any part of it is inside the blank circle
+      const gapX = Math.max(0, Math.abs(baseCx - centerX) - baseW / 2)
+      const gapY = Math.max(0, Math.abs(baseCy - centerY) - baseH / 2)
+      edgeAlpha = Math.min(1, t * 1.5) * smoothstep(r0, r0 * 1.15 + 1, Math.hypot(gapX, gapY))
+    } else {
+      const denom = 1 - 0.8 * rush * t
+      const sCurve = denom > 1e-4 ? (t / denom) * (1 - 0.8 * rush) : t
+      const r = r0 + (halfDiag - r0) * sCurve
+      baseCx = centerX + Math.cos(theta) * r
+      baseCy = centerY + Math.sin(theta) * r
+      const scaleCurve = 0.16 + 1.64 * Math.pow(t, 1.15)
+      const sizeMult = 1 + cfg.sizeVariance * slot.sizeSeed
+      baseH = Math.max(8, cfg.size * minSide * scaleCurve * sizeMult * (1 + 0.08 * slot.catchProgress))
+      baseW = baseH * clamp(cfg.aspect, 0.25, 2.5)
 
-    const baseCx = centerX + Math.cos(theta) * r
-    const baseCy = centerY + Math.sin(theta) * r
-
-    const scaleCurve = 0.16 + 1.64 * Math.pow(t, 1.15)
-    const sizeMult = 1 + cfg.sizeVariance * slot.sizeSeed
-    const baseH = Math.max(8, cfg.size * minSide * scaleCurve * sizeMult * (1 + 0.08 * slot.catchProgress))
-    const baseW = baseH * clamp(cfg.aspect, 0.25, 2.5)
-
-    // Compute edge fade across outer edgeFade fraction between r0 and canvas border along theta
-    const ux = Math.cos(theta)
-    const uy = Math.sin(theta)
-    const edgeDist = Math.min(
-      centerX / Math.max(Math.abs(ux), 1e-4),
-      centerY / Math.max(Math.abs(uy), 1e-4),
-    )
-    const edgeSpan = Math.max(1, edgeDist - r0)
-    const edgeU = (r - r0) / edgeSpan
-    const edgeAlpha =
-      cfg.edgeFade > 0 ? 1 - smoothstep(1 - clamp(cfg.edgeFade, 0, 1), 1.06, edgeU) : 1
+      // Compute edge fade across outer edgeFade fraction between r0 and canvas border along theta
+      const ux = Math.cos(theta)
+      const uy = Math.sin(theta)
+      const edgeDist = Math.min(
+        centerX / Math.max(Math.abs(ux), 1e-4),
+        centerY / Math.max(Math.abs(uy), 1e-4),
+      )
+      const edgeSpan = Math.max(1, edgeDist - r0)
+      const edgeU = (r - r0) / edgeSpan
+      edgeAlpha =
+        cfg.edgeFade > 0 ? 1 - smoothstep(1 - clamp(cfg.edgeFade, 0, 1), 1.06, edgeU) : 1
+    }
 
     let drawCx = baseCx
     let drawCy = baseCy
@@ -672,12 +704,14 @@ function drawPhotoSlot(
 
   const h = slot.h
   const w = slot.w
-  const dev = isOpenHero ? 1 : clamp(slot.t / 0.3, 0, 1)
+  // Perspective mode: grey and dim far away, full colour up close, over the whole flight (like the demo's grayscale/brightness)
+  const dev = isOpenHero ? 1 : cfg.perspective ? slot.t : clamp(slot.t / 0.3, 0, 1)
   const devMix = clamp(cfg.develop, 0, 1)
 
   // Fade alpha: at develop 0 -> alpha = dev; at develop 1 -> silver print emerges quickly by dev^1.5
+  // (perspective mode already fades by depth in slot.alpha)
   const silverAlpha = clamp(Math.pow(dev, 1.5) * 1.15, 0, 1)
-  const devAlpha = dev * (1 - devMix) + Math.max(dev * 0.35, silverAlpha) * devMix
+  const devAlpha = cfg.perspective ? 1 : dev * (1 - devMix) + Math.max(dev * 0.35, silverAlpha) * devMix
   const finalAlpha = slot.alpha * (isOpenHero ? 1 : devAlpha)
   if (finalAlpha <= 0.01) return
 
@@ -741,7 +775,7 @@ function drawPhotoSlot(
   }
 
   // Darkroom developing sequence: two drawImage calls with globalAlpha (monochrome first -> colour reveal)
-  const colorReveal = smoothstep(0.35, 1, dev)
+  const colorReveal = cfg.perspective ? dev : smoothstep(0.35, 1, dev)
   const colorMix = isOpenHero ? 1 : colorReveal * devMix + (1 - devMix)
   const grayCanvas = entry.grayCanvas || entry.colorCanvas
 

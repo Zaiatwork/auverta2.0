@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Anton, Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google'
+import { Anton, Bricolage_Grotesque, Inter } from 'next/font/google'
 import './globals.css'
 import { SITE_URL } from '@/lib/content'
 import SmoothScroll from '@/components/common/SmoothScroll'
@@ -21,13 +21,6 @@ const bricolage = Bricolage_Grotesque({
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-  display: 'swap',
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-jetbrains-mono',
   display: 'swap',
 })
 
@@ -73,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${anton.variable} ${bricolage.variable} ${inter.variable}`}
     >
       <body className="antialiased">
         <script

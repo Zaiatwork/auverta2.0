@@ -10,8 +10,10 @@ Taken from the live home page (`app/page.tsx` → `src/components/sections/*`). 
 |---|---|---|
 | `font-display` | Bricolage Grotesque 700/800 | Headlines, card titles, FAQ questions |
 | `font-sans` | Inter | Body, buttons, nav |
-| `font-mono` | JetBrains Mono 400/500/700 | Eyebrows, index numbers, meta labels, chips |
+| `font-mono` | Inter (token name kept; no monospace font on this site) | Eyebrows, index numbers, meta labels, chips |
 | `font-condensed` | Anton | Footer wordmark only |
+
+**Never use a monospace font** (JetBrains Mono, Fira Code, `monospace`, etc.): it makes the site read as an AI/dev template. ESLint blocks it.
 
 ## Type scale
 
@@ -20,7 +22,7 @@ Taken from the live home page (`app/page.tsx` → `src/components/sections/*`). 
 | Hero h1 | `auverta-headline text-[clamp(48px,12vw,72px)] md:text-[clamp(56px,8.6vw,132px)]` |
 | Section h2 | `auverta-headline text-[clamp(40px,5.4vw,88px)]` (About 78, FAQ/CTA 88) |
 | Card title | `font-display text-xl md:text-2xl font-extrabold tracking-[-0.03em]` |
-| Eyebrow | `auverta-eyebrow` (mono 11px, uppercase, 0.16em) — often numbered: `01. About us` |
+| Eyebrow | `auverta-eyebrow` (Inter 11px, uppercase, 0.16em) — often numbered: `01. About us` |
 | Body | `text-base md:text-lg leading-[1.6–1.68] text-night/75`, max `46–54ch` |
 | Meta | `font-mono text-[10px] uppercase tracking-[0.14–0.16em] text-night/55` |
 
@@ -82,4 +84,4 @@ Rules: animate `transform` and `opacity` only. Hero = strongest reveal (waits fo
 
 ## Placeholders
 
-Anything we don't know yet (clients, results, prices) uses the `Placeholder` tag: dashed outline, mono uppercase, text "Placeholder". Never invent numbers.
+Anything we don't know yet (clients, results, prices) uses the `Placeholder` tag: dashed outline, small uppercase label, text "Placeholder". Never invent numbers.
